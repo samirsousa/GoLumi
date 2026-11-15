@@ -1,5 +1,4 @@
-# Studyloom
-
+# GoLumi
 Plataforma web de estudo gamificado para concursos públicos, com Trilha do Edital, baterias de questões com cronômetro e a mentora Lumi.
 
 ## Ver o app
