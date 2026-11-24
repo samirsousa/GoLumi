@@ -1,5 +1,7 @@
+⚠️ Aviso de Desenvolvimento: Este projeto encontra-se atualmente em desenvolvimento ativo. Novas funcionalidades, melhorias de interface, ajustes de responsividade e integrações estão sendo implementados continuamente.
+
 # GoLumi
-Plataforma web de estudo gamificado para concursos públicos, com Trilha do Edital, baterias de questões com cronômetro e a mentora Lumi.
+Plataforma web de estudo gamificado para concursos públicos, com Trilha do Edital, baterias de questões com cronômetro e a mentora Lumi. 
 
 ## Ver o app
 
