@@ -4,7 +4,9 @@ Aplicativo web de estudo para concursos públicos. O aluno escolhe o concurso, s
 
 **[Abrir o app](https://samirsousa.github.io/GoLumi/)**: funciona no computador e no celular, sem cadastro.
 
-![Trilha do edital, com o plano de estudo do dia](docs/telas/trilha.webp)
+![Página de apresentação, com a calculadora de nota de corte](docs/telas/apresentacao.webp)
+
+![Trilha do edital, em forma de cartão-resposta](docs/telas/trilha.webp)
 
 ## O problema
 
@@ -44,6 +46,8 @@ React 19, TypeScript, Vite, Zustand, React Router e TanStack Query. Publicação
 - **Questões geradas por semente.** O identificador guarda o modelo e a semente, e a mesma questão pode ser refeita no Caderno de Erros ([`generated.ts`](studyloom-web/src/data/generated.ts)).
 - **Progresso só no aparelho.** O estado é salvo no `localStorage`, com versão, e o acesso passa por [`persistence.ts`](studyloom-web/src/store/persistence.ts). O backup em arquivo é validado campo a campo antes de ser importado.
 - **Service worker próprio**, sem biblioteca: [`sw.js`](studyloom-web/public/sw.js).
+- **Interface própria**, sem biblioteca de componentes: a trilha é um cartão-resposta, em que cada etapa é uma bolinha ([`AnswerSheet.tsx`](studyloom-web/src/components/trail/AnswerSheet.tsx)), e a nota aparece sempre com o mínimo do edital ([`ScoreBar.tsx`](studyloom-web/src/components/ui/ScoreBar.tsx)).
+- **Aceite dos termos no banco**: o cadastro é recusado sem o aceite da versão em vigor, e as regras têm teste ([`0002_aceites.sql`](studyloom-api/supabase/migrations/0002_aceites.sql)).
 - **Acessibilidade**: uso por teclado, foco visível, áreas de toque maiores no celular e respeito à opção de reduzir movimento.
 
 ## Situação atual

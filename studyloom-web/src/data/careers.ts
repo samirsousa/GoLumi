@@ -21,7 +21,6 @@ export type Outfit = { type: 'epic'; id: EpicId } | { type: 'accessory'; key: Ac
 // Preferência escolhida na abertura. Reúne vários concursos e define o uniforme da Lumi.
 export interface Area {
   id: AreaId
-  icon: string
   title: string
   desc: string
   outfit: Outfit
@@ -31,7 +30,6 @@ export interface Area {
 export const areas: Area[] = [
   {
     id: 'policiais',
-    icon: '🚓',
     title: 'Carreiras Policiais',
     desc: 'Polícia Federal, Polícia Civil e PRF.',
     outfit: { type: 'epic', id: 'auditor' },
@@ -39,7 +37,6 @@ export const areas: Area[] = [
   },
   {
     id: 'tribunais',
-    icon: '⚖️',
     title: 'Tribunais',
     desc: 'Tribunais de Justiça e do Trabalho.',
     outfit: { type: 'epic', id: 'judge' },
@@ -47,7 +44,6 @@ export const areas: Area[] = [
   },
   {
     id: 'fiscais',
-    icon: '📊',
     title: 'Carreiras Fiscais',
     desc: 'Receita Federal e Secretarias da Fazenda.',
     // Provisório, até existir uma fantasia própria
@@ -56,7 +52,6 @@ export const areas: Area[] = [
   },
   {
     id: 'administrativo',
-    icon: '🏢',
     title: 'INSS & Administrativo',
     desc: 'Cargos administrativos de nível médio.',
     // Provisório, até existir uma fantasia própria
@@ -96,7 +91,6 @@ export interface FullExam {
 export interface Career {
   id: CareerId
   areaId: AreaId
-  icon: string
   // Nome curto, usado no foco do painel direito, no Perfil e no simulado
   label: string
   // Nome completo, usado no card de escolha
@@ -124,7 +118,6 @@ export const careers: Career[] = [
   {
     id: 'pf-agente',
     areaId: 'policiais',
-    icon: '🚓',
     label: 'Polícia Federal',
     title: 'Polícia Federal: Agente',
     status: 'Sem edital de 2027. Segue o de 2025.',
@@ -172,7 +165,6 @@ export const careers: Career[] = [
   {
     id: 'pc-pe-agente',
     areaId: 'policiais',
-    icon: '🕵️',
     label: 'Polícia Civil PE',
     title: 'Polícia Civil de Pernambuco: Agente',
     status: 'Edital publicado. Prova em 07/03/2027.',
@@ -213,7 +205,6 @@ export const careers: Career[] = [
   {
     id: 'prf-policial',
     areaId: 'policiais',
-    icon: '🛣️',
     label: 'PRF',
     title: 'PRF: Policial Rodoviário Federal',
     status: 'Sem edital de 2027. Segue o de 2021.',
@@ -259,7 +250,6 @@ export const careers: Career[] = [
   {
     id: 'tj-pb-analista',
     areaId: 'tribunais',
-    icon: '⚖️',
     label: 'TJ PB',
     title: 'TJ da Paraíba: Analista Judiciário',
     status: 'Edital publicado. Prova em 24/01/2027.',
@@ -302,7 +292,6 @@ export const careers: Career[] = [
   {
     id: 'trt-4-tecnico',
     areaId: 'tribunais',
-    icon: '👷',
     label: 'TRT 4',
     title: 'TRT 4 (RS): Técnico Judiciário',
     status: 'Edital publicado. Prova em 31/01/2027.',
@@ -346,7 +335,6 @@ export const careers: Career[] = [
   {
     id: 'receita-federal',
     areaId: 'fiscais',
-    icon: '🦁',
     label: 'Receita Federal',
     title: 'Receita Federal: Auditor e Analista',
     status: 'Inscrições até 04/02/2027. Prova em 21/03/2027.',
@@ -399,7 +387,6 @@ export const careers: Career[] = [
   {
     id: 'sefaz-df-auditor',
     areaId: 'fiscais',
-    icon: '🏛️',
     label: 'SEFAZ DF',
     title: 'SEFAZ do DF: Auditor Fiscal',
     status: 'Edital previsto. Segue o de 2019.',
@@ -451,7 +438,6 @@ export const careers: Career[] = [
   {
     id: 'inss-tecnico',
     areaId: 'administrativo',
-    icon: '🏢',
     label: 'INSS',
     title: 'INSS: Técnico do Seguro Social',
     status: 'Sem edital de 2027. Segue o de 2022.',
@@ -483,7 +469,6 @@ export const careers: Career[] = [
   {
     id: 'pf-administrativo',
     areaId: 'administrativo',
-    icon: '🗂️',
     label: 'PF Administrativo',
     title: 'PF: Agente Administrativo',
     status: 'Sem edital de 2027. Segue o de 2025.',

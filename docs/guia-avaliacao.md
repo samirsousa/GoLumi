@@ -72,7 +72,7 @@ Teste em uma janela larga (desktop) e também abaixo de 720 px. No Chrome: F12, 
 ### 1. Abertura (onboarding)
 - [ ] O splash laranja aparece e passa sozinho (ou com um clique).
 - [ ] Escolha uma área, um concurso dela e uma meta diária, digite seu nome e comece.
-- [ ] O banner da Trilha mostra o módulo do concurso escolhido, com as matérias dele, e o painel direito mostra o foco e a meta.
+- [ ] A Trilha mostra o concurso escolhido, a próxima etapa e o cartão-resposta com uma bolinha por etapa de cada matéria.
 - [ ] "Pular" funciona, e "Rever abertura" (barra lateral ou Perfil) abre de novo com as escolhas marcadas.
 
 ### 2. Trilha do Edital (tela inicial)

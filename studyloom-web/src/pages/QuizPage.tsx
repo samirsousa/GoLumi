@@ -18,12 +18,13 @@ import ExamReport from '../components/exam/ExamReport'
 import { canStartMock, nextTopic, trailProgress } from '../utils/progress'
 import { dueIds } from '../utils/review'
 import { useGameStore } from '../store/useGameStore'
+import BatteryResult, { type ResultAction } from '../components/quiz/BatteryResult'
 import QuestionCard from '../components/quiz/QuestionCard'
 import MockExam from '../components/quiz/MockExam'
 import ShareResult from '../components/quiz/ShareResult'
 import MockReview from '../components/quiz/MockReview'
 import { useFeedback } from '../hooks/useFeedback'
-import { asset } from '../utils/asset'
+import Icon from '../components/ui/Icon'
 
 interface Battery {
   mode: 'topic' | 'review' | 'mock' | 'full' | 'reinforcement' | 'training' | 'calc'
@@ -37,13 +38,13 @@ const MAX_TRAINING = 30
 const CALC_SIZE = 10
 
 const FINISHED_LABEL: Record<Battery['mode'], string> = {
-  topic: '🔥 BATERIA CONCLUÍDA',
-  review: '🎯 REVISÃO CONCLUÍDA',
-  mock: '🏆 SIMULADO CONCLUÍDO',
-  full: '📝 SIMULADO COMPLETO CONCLUÍDO',
-  reinforcement: '💪 TREINO DE REFORÇO CONCLUÍDO',
-  training: '🎛️ TREINO CONCLUÍDO',
-  calc: '🧮 TREINO DE CÁLCULO CONCLUÍDO',
+  topic: 'Etapa concluída',
+  review: 'Revisão concluída',
+  mock: 'Simulado rápido concluído',
+  full: 'Simulado completo concluído',
+  reinforcement: 'Treino de reforço concluído',
+  training: 'Treino concluído',
+  calc: 'Treino de cálculo concluído',
 }
 
 // Monta a bateria pelo endereço: ?materia=portugues, ?modo=revisao, ?modo=simulado,
@@ -123,6 +124,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
   const [answeredCount, setAnsweredCount] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [sessionXp, setSessionXp] = useState(0)
+  const [marks, setMarks] = useState<boolean[]>([])
   const [finished, setFinished] = useState(false)
   const [result, setResult] = useState<MockResult | null>(null)
   const [mockAnswers, setMockAnswers] = useState<(string | null)[]>([])
@@ -133,6 +135,10 @@ function QuizSession({ params }: { params: URLSearchParams }) {
   const topic = progress && progress.find((p) => p.topicId === topicId)
   // Etapa desta bateria, fixada na abertura porque responder muda o progresso
   const [stage] = useState(() => (topic && topic.stagesDone < topic.stages ? topic.stagesDone + 1 : null))
+
+  const [alreadyDone] = useState(() => !!topic && topic.complete)
+  // Verdadeiro só na bateria que fecha a matéria
+  const finishedTopic = mode === 'topic' && !!topic && topic.complete && !alreadyDone
 
   const isMock = mode === 'mock' || mode === 'full'
   const kind = mode === 'full' ? 'full' : 'short'
@@ -155,6 +161,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
     const gained = recordAnswer(questions[index], correct, xp)
     setAnsweredCount((c) => c + 1)
     fx(correct ? (gained > QUESTION_XP ? 'bonus' : 'correct') : 'wrong')
+    setMarks((m) => [...m, correct])
     if (correct) {
       setCorrectCount((c) => c + 1)
       setSessionXp((x) => x + gained)
@@ -166,7 +173,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
     if (isLast) {
       completeBattery()
       setFinished(true)
-      fx(accuracy >= PASS_PERCENT ? 'batteryComplete' : 'tap')
+      fx(finishedTopic ? 'topicComplete' : accuracy >= PASS_PERCENT ? 'batteryComplete' : 'tap')
     } else {
       setIndex((i) => i + 1)
     }
@@ -224,11 +231,11 @@ function QuizSession({ params }: { params: URLSearchParams }) {
         title="Sair da bateria"
         aria-label="Sair da bateria"
       >
-        ✕
+        <Icon name="x" />
       </button>
       <div className="stories-segments">
         {mode !== 'full' && questions.map((q, i) => {
-          const state = i < index || (finished && (isMock || i <= index)) ? ' completed' : i === index ? ' active' : ''
+          const state = i < index ? ' completed' : i === index ? ' active' : ''
           return (
             <div key={q.id} className={`story-segment${state}`}>
               <div className="story-segment-fill" />
@@ -242,8 +249,9 @@ function QuizSession({ params }: { params: URLSearchParams }) {
   if (questions.length === 0) {
     return (
       <section className="app-screen active" id="screen-quiz" aria-label="Nenhum erro para revisar">
-        <article className="story-quiz-card" style={{ alignItems: 'center', textAlign: 'center' }}>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 900 }}>Nenhum erro para revisar hoje</h2>
+        <article className="panel">
+          <h1 className="screen-heading">Nenhum erro para revisar hoje</h1>
+          <p>O que você já errou volta na data marcada no Caderno de erros.</p>
           <button type="button" className="primary-3d-btn" onClick={() => navigate('/')}>
             Voltar para a Trilha
           </button>
@@ -255,120 +263,104 @@ function QuizSession({ params }: { params: URLSearchParams }) {
   if (finished) {
     const passed = result ? examPassed(result, accuracy) : accuracy >= PASS_PERCENT
     const nextStage = nextStep()
-    let summary = 'Bom aproveitamento. Continue assim na próxima bateria.'
+    const noun = questions.length === 1 ? 'questão' : 'questões'
+    let title = `Você acertou ${correctCount} de ${questions.length} ${noun}`
+    let summary = 'O que você acertou volta daqui a alguns dias. O que errou continua na lista de hoje.'
     if (mode === 'topic') {
-      const name = topicById(topicId!).subject
       const { complete, seen, total, percent } = topic!
-      if (complete) summary = `Você concluiu ${name}: ${total} questões feitas, com ${percent}% de acerto.`
-      else if (seen < total) summary = `Você já fez ${seen} das ${total} questões de ${name}. A próxima etapa traz questões novas.`
-      else summary = `Você viu todas as ${total} questões de ${name}. Refaça as que errou até chegar a ${PASS_PERCENT}%.`
-    } else if (mode === 'review') {
-      summary = 'O que você acertou volta daqui a alguns dias. O que errou continua na lista de hoje.'
+      if (finishedTopic) title = `${topicById(topicId!).subject}: matéria concluída`
+      if (complete) summary = `Você fez as ${total} questões desta matéria, com ${percent}% de acerto.`
+      else if (seen < total) summary = `Já são ${seen} das ${total} questões desta matéria. A próxima etapa traz questões novas.`
+      else summary = `Você viu as ${total} questões desta matéria. Refaça as que errou até chegar a ${PASS_PERCENT}%.`
     } else if (mode === 'calc') {
-      summary = 'Cada treino traz números novos. O gabarito e a conta aparecem depois de cada resposta.'
+      summary = 'Cada treino traz números novos.'
     } else if (mode === 'reinforcement' || mode === 'training') {
-      summary = 'Seu diagnóstico já foi atualizado com as respostas deste treino.'
+      summary = 'Seu desempenho por assunto já foi atualizado.'
     } else if (mode === 'full') {
+      title = passed ? 'Você passou das notas mínimas' : 'Você seria eliminado'
       summary = passed
-        ? 'Você passou das notas mínimas. Agora o trabalho é subir a nota.'
+        ? 'Agora o trabalho é subir a nota.'
         : 'Veja abaixo o que eliminaria você e por onde começar a recuperar pontos.'
-    } else if (!passed) {
-      summary = 'O simulado mostrou o que falta reforçar. Comece pelos erros desta bateria.'
+    } else if (mode === 'mock') {
+      title = `Nota ${result!.score} de ${result!.total}`
+      summary = passed ? 'Bom aproveitamento.' : 'O simulado mostrou o que falta reforçar. Comece pelos erros.'
     }
+
+    const review: ResultAction = {
+      icon: 'notebook',
+      label: `Revisar meus erros (${dueCount})`,
+      go: () => navigate('/quiz?modo=revisao'),
+    }
+    const home: ResultAction = { icon: 'route', label: 'Voltar para a Trilha', go: () => navigate('/') }
+    const actions: ResultAction[] = []
+    if (mode === 'topic' && nextStage) actions.push({ icon: 'chevron', ...nextStage })
+    if (mode === 'calc') {
+      actions.push({
+        icon: 'calculator',
+        label: `Mais ${CALC_SIZE} com números novos`,
+        go: () =>
+          navigate(`/quiz?modo=calculo&materia=${params.get('materia') ?? ''}&t=${Date.now()}`, { replace: true }),
+      })
+    }
+    if (dueCount > 0 && mode !== 'review') actions.push(review)
+    if (mode === 'topic' && careerModels(career).some((m) => m.topicId === topicId)) {
+      actions.push({
+        icon: 'calculator',
+        label: `Treinar cálculo de ${topicById(topicId!).caption}`,
+        go: () => navigate(`/quiz?modo=calculo&materia=${topicId}`, { replace: true }),
+      })
+    }
+    actions.push(home)
+    const [primary, ...others] = actions
+
+    const stats = [
+      { label: 'XP ganho', value: `+${sessionXp}` },
+      { label: 'de acerto', value: `${accuracy}%` },
+      { label: streak === 1 ? 'dia seguido' : 'dias seguidos', value: String(streak) },
+    ]
+    const exam = career.fullExam
     return (
-      <section className="app-screen active" id="screen-quiz" aria-label="Bateria concluída">
-        {topBar}
-        <div className="lesson-complete-modal visible">
-          <div className="celebrate-lumi-box">
-            <img
-              src={asset(passed ? '/assets/lumi-celebrate.webp' : '/assets/lumi-coach.webp')}
-              alt={passed ? 'Lumi comemorando' : 'Lumi orientando a revisão'}
-            />
-          </div>
-          <span className="story-pillar-badge workout">{FINISHED_LABEL[mode]}</span>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 900 }}>{passed ? 'Bom trabalho!' : 'Hora de revisar'}</h2>
-          <p
-            style={{
-              fontSize: '0.88rem',
-              color: 'var(--text-secondary)',
-              maxWidth: 380,
-              fontWeight: 600,
-            }}
-          >
-            {summary}
-          </p>
-
-          <div className="reward-stats-grid">
-            <div className="reward-stat-box">
-              <div className="reward-stat-label">XP ganho</div>
-              <div className="reward-stat-val">+{sessionXp} XP</div>
-            </div>
-            <div className="reward-stat-box">
-              <div className="reward-stat-label">Ofensiva</div>
-              <div className="reward-stat-val">🔥 {streak}d</div>
-            </div>
-            <div className="reward-stat-box">
-              <div className="reward-stat-label">Aproveitamento</div>
-              <div className="reward-stat-val">{accuracy}%</div>
-            </div>
-          </div>
-
-          {result && (
-            <p className="mock-score">
-              {correctCount} certas • {answeredCount - correctCount} erradas • {questions.length - answeredCount} em
-              branco
-              <strong>
-                Nota: {result.score} de {result.total}
-                {penalty && ' (cada erro anulou um acerto)'}
-              </strong>
-            </p>
-          )}
-
+      <section className="app-screen active" id="screen-quiz" aria-label="Resultado">
+        <BatteryResult
+          kind={FINISHED_LABEL[mode]}
+          title={title}
+          summary={summary}
+          happy={passed}
+          marks={marks}
+          topic={
+            mode === 'topic' && topic
+              ? {
+                  name: topicById(topic.topicId).subject,
+                  stages: topic.stages,
+                  done: topic.stagesDone,
+                  fresh: stage && topic.stagesDone >= stage ? stage : undefined,
+                  complete: finishedTopic,
+                }
+              : undefined
+          }
+          score={
+            result
+              ? {
+                  value: result.score,
+                  total: result.total,
+                  min: mode === 'full' && exam && !exam.minByHits ? exam.minTotal : undefined,
+                  detail: `${correctCount} certas, ${answeredCount - correctCount} erradas e ${questions.length - answeredCount} em branco${penalty ? '. Cada erro anulou um acerto' : ''}${mode === 'full' && exam && !exam.minByHits ? `. Mínimo do edital: ${exam.minTotal}` : ''}.`,
+                }
+              : undefined
+          }
+          stats={stats}
+          primary={primary}
+          others={others}
+        >
           {result && (mode === 'full' || isPro) && <ExamReport result={result} />}
-
-          {mode === 'topic' && nextStage && (
-            <button type="button" className="primary-3d-btn" onClick={nextStage.go}>
-              {nextStage.label} ➔
-            </button>
-          )}
-          {mode === 'calc' && (
-            <button
-              type="button"
-              className="primary-3d-btn"
-              onClick={() =>
-                navigate(`/quiz?modo=calculo&materia=${params.get('materia') ?? ''}&t=${Date.now()}`, { replace: true })
-              }
-            >
-              Mais {CALC_SIZE} com números novos ➔
-            </button>
-          )}
-          {mode === 'topic' && careerModels(career).some((m) => m.topicId === topicId) && (
-            <button
-              type="button"
-              className="primary-3d-btn gold"
-              onClick={() => navigate(`/quiz?modo=calculo&materia=${topicId}`, { replace: true })}
-            >
-              🧮 Treinar cálculo de {topicById(topicId!).caption}
-            </button>
-          )}
-          {dueCount > 0 && mode !== 'review' && (
-            <button type="button" className={`primary-3d-btn${mode === 'topic' ? ' gold' : ''}`} onClick={() => navigate('/quiz?modo=revisao')}>
-              Revisar meus erros ({dueCount})
-            </button>
-          )}
-          <button type="button" className="primary-3d-btn emerald" onClick={() => navigate('/')}>
-            Voltar para a Trilha do Edital 🏆
-          </button>
-
           {isMock && (
             <>
-              <ShareResult
-                text={`Acertei ${correctCount} de ${questions.length} no simulado ${career.label} do GoLumi.`}
-              />
+              <ShareResult text={`Acertei ${correctCount} de ${questions.length} no simulado ${career.label} do GoLumi.`} />
+              <h2 className="section-block-title">Gabarito comentado</h2>
               <MockReview questions={questions} answers={mockAnswers} />
             </>
           )}
-        </div>
+        </BatteryResult>
       </section>
     )
   }
@@ -393,16 +385,15 @@ function QuizSession({ params }: { params: URLSearchParams }) {
     )
   }
 
-  let nextLabel = 'Próxima Questão ➔'
-  if (isLast) nextLabel = 'Concluir Bateria & Ver Desempenho 🏆'
+  let nextLabel = 'Próxima questão'
+  if (isLast) nextLabel = 'Ver meu resultado'
 
   return (
     <section className="app-screen active" id="screen-quiz" aria-label="Bateria de questões">
       {topBar}
       {topic && (
         <p className="stage-line">
-          {stage ? `Etapa ${stage} de ${topic.stages}` : 'Revisão'} • {topic.total} questões em{' '}
-          {topicById(topic.topicId).subject}
+          {stage ? `Etapa ${stage} de ${topic.stages}` : 'Revisão da matéria'}
         </p>
       )}
       <QuestionCard

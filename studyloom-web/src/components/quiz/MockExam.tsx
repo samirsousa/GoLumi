@@ -86,10 +86,10 @@ export default function MockExam({ questions, penalty, initialAnswers, seconds, 
     <article className="story-quiz-card">
       <div className="story-header-meta">
         <span className={`story-pillar-badge ${topic.pillar}`}>
-          {topic.icon} Questão {index + 1}/{questions.length} • {topic.subject}
+          Questão {index + 1} de {questions.length}, {topic.subject}
         </span>
         <span className="story-xp-pill" role="timer">
-          ⏱️ {clock(left)}
+          {clock(left)}
         </span>
       </div>
       <p className="mock-rule">
@@ -120,14 +120,14 @@ export default function MockExam({ questions, penalty, initialAnswers, seconds, 
 
       {index < questions.length - 1 && (
         <button type="button" className="primary-3d-btn" onClick={() => go(index + 1)}>
-          Próxima questão ➔
+          Próxima questão 
         </button>
       )}
       <button type="button" className="primary-3d-btn emerald" id="btn-deliver-mock" onClick={deliver}>
         {confirming ? `Entregar com ${blank} em branco?` : 'Entregar simulado'}
       </button>
       <button type="button" className="report-link" onClick={() => navigate('/prova')}>
-        ⏸️ Pausar e continuar depois
+        Pausar e continuar depois
       </button>
 
       <div className="mock-map" aria-label="Questões do simulado">

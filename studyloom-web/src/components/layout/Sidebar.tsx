@@ -1,65 +1,70 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useGameStore } from '../../store/useGameStore'
-import { useIntroStore } from '../../store/useIntroStore'
-import { sidebarItems } from './navItems'
 import { pressable } from '../../utils/a11y'
+import Brand from '../ui/Brand'
+import Icon from '../ui/Icon'
+import { sidebarItems } from './navItems'
 
 export default function Sidebar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const theme = useGameStore((s) => s.theme)
-  const toggleTheme = useGameStore((s) => s.toggleTheme)
-  const soundEnabled = useGameStore((s) => s.soundEnabled)
-  const toggleSound = useGameStore((s) => s.toggleSound)
-  const replayIntro = useIntroStore((s) => s.replay)
+  const { theme, toggleTheme, soundEnabled, toggleSound, streak, totalXp } = useGameStore()
 
   return (
-    <aside className="left-sidebar" aria-label="Menu Principal GoLumi">
-      <div>
-        <div className="sidebar-brand" {...pressable(() => navigate('/'), 'GoLumi, ir para a Trilha')}>
-          <div className="brand-icon-3d">G</div>
-          <div className="brand-wordmark">
-            Go<span>Lumi</span>
-          </div>
-        </div>
-
-        <nav className="sidebar-nav-list">
-          {sidebarItems.map((item) => {
-            const active = item.matches.includes(pathname)
-            return (
-              <button
-                key={item.to}
-                type="button"
-                className={['sidebar-nav-btn', item.className, active && 'active']
-                  .filter(Boolean)
-                  .join(' ')}
-                onClick={() => navigate(item.to)}
-              >
-                <span className="nav-icon">{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            )
-          })}
-        </nav>
+    <aside className="left-sidebar" aria-label="Menu principal">
+      <div className="sidebar-brand" {...pressable(() => navigate('/'), 'GoLumi, ir para a Trilha')}>
+        <Brand />
       </div>
 
-      <div className="sidebar-footer-actions">
-        <button type="button" className="sidebar-util-btn" onClick={toggleTheme}>
-          {theme === 'dark' ? '☀️ Alternar para Light Mode' : '🌙 Alternar para Dark Mode'}
-        </button>
-        <button type="button" className="sidebar-util-btn" onClick={toggleSound} aria-pressed={soundEnabled}>
-          {soundEnabled ? '🔊 Sons e vibração: ligados' : '🔇 Sons e vibração: desligados'}
-        </button>
-        {/* Volta para a Trilha antes, para não deixar o cronômetro da bateria correndo por baixo */}
+      <nav className="sidebar-nav-list">
+        {sidebarItems.map((group) => (
+          <div key={group[0].to}>
+            {group.map((item) => {
+              const active = item.matches.includes(pathname)
+              return (
+                <button
+                  key={item.to}
+                  type="button"
+                  className={['sidebar-nav-btn', item.className, active && 'active'].filter(Boolean).join(' ')}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => navigate(item.to)}
+                >
+                  <Icon name={item.icon} />
+                  <span>{item.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        ))}
+      </nav>
+
+      <div className="sidebar-footer">
+        <div className="sidebar-stats">
+          <span>
+            <Icon name="flame" size={18} /> {streak} {streak === 1 ? 'dia' : 'dias'}
+          </span>
+          <span>
+            <Icon name="bolt" size={18} /> {totalXp.toLocaleString('pt-BR')} XP
+          </span>
+        </div>
         <button
           type="button"
-          className="sidebar-util-btn"
-          onClick={() => {
-            navigate('/')
-            replayIntro()
-          }}
+          className="icon-btn"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
+          title={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
         >
-          🎬 Rever abertura
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
+          onClick={toggleSound}
+          aria-pressed={soundEnabled}
+          aria-label="Sons e vibração"
+          title={soundEnabled ? 'Desligar sons e vibração' : 'Ligar sons e vibração'}
+        >
+          <Icon name={soundEnabled ? 'volume' : 'mute'} />
         </button>
       </div>
     </aside>

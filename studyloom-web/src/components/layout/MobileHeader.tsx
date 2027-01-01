@@ -1,42 +1,32 @@
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../../store/useGameStore'
 import { pressable } from '../../utils/a11y'
+import Brand from '../ui/Brand'
+import Icon from '../ui/Icon'
 
 export default function MobileHeader() {
   const navigate = useNavigate()
-  const { streak, totalXp, toggleTheme } = useGameStore()
+  const { streak, totalXp, theme, toggleTheme } = useGameStore()
 
   return (
-    <header className="mobile-top-header" aria-label="Cabeçalho Mobile GoLumi">
-      <div
-        style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}
-        {...pressable(() => navigate('/'), 'GoLumi, ir para a Trilha')}
-      >
-        <div className="brand-icon-3d" style={{ width: 32, height: 32, fontSize: '1rem' }}>
-          G
-        </div>
-        <div className="brand-wordmark" style={{ fontSize: '1.25rem' }}>
-          Go<span>Lumi</span>
-        </div>
+    <header className="mobile-top-header">
+      <div style={{ cursor: 'pointer' }} {...pressable(() => navigate('/'), 'GoLumi, ir para a Trilha')}>
+        <Brand />
       </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-        <div className="stat-chip streak">
-          <span className="flame-animated">🔥</span>
-          <span>{streak}</span>
-        </div>
-        <div className="stat-chip xp" {...pressable(() => navigate('/ligas'), `${totalXp} XP, ver a semana`)}>
-          <span>⚡</span>
-          <span>{totalXp.toLocaleString('pt-BR')}</span>
-        </div>
+      <div className="sidebar-stats">
+        <span aria-label={`${streak} dias de ofensiva`}>
+          <Icon name="flame" size={18} /> {streak}
+        </span>
+        <span aria-label={`${totalXp} XP`}>
+          <Icon name="bolt" size={18} /> {totalXp.toLocaleString('pt-BR')}
+        </span>
         <button
           type="button"
-          className="stat-chip"
+          className="icon-btn"
           onClick={toggleTheme}
-          title="Alternar tema"
-          aria-label="Alternar tema claro e escuro"
+          aria-label={theme === 'dark' ? 'Usar tema claro' : 'Usar tema escuro'}
         >
-          🌓
+          <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
         </button>
       </div>
     </header>

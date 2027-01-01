@@ -746,8 +746,8 @@ function build(model: Model, format: QuestionType, seed: number): Question {
       timeLimit: 120,
       question: `Julgue o item: ${d.setup} Nesse caso, ${d.claim(right ? answer : d.fmt(r.one(wrong)))}`,
       options: [
-        { key: 'C', text: 'CERTO' },
-        { key: 'E', text: 'ERRADO' },
+        { key: 'C', text: 'Certo' },
+        { key: 'E', text: 'Errado' },
       ],
       answer: right ? 'C' : 'E',
     }

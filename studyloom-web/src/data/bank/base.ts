@@ -1,8 +1,8 @@
 import type { Option, Question } from '../questions'
 
 const trueFalse: Option[] = [
-  { key: 'C', text: 'CERTO' },
-  { key: 'E', text: 'ERRADO' },
+  { key: 'C', text: 'Certo' },
+  { key: 'E', text: 'Errado' },
 ]
 
 function choices(...texts: string[]): Option[] {

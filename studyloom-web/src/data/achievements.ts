@@ -6,7 +6,6 @@ export type AchievementProgress =
 
 export interface Achievement {
   id: string
-  medal: string
   title: string
   desc: string
   progress: AchievementProgress
@@ -15,16 +14,14 @@ export interface Achievement {
 export const achievements: Achievement[] = [
   {
     id: 'lei-seca',
-    medal: '⚖️',
     title: 'Mestre da Lei Seca',
     desc: 'Acerte 50 questões seguidas de Direito.',
     progress: { type: 'lawStreak', goal: 50 },
   },
   {
     id: '100-dias',
-    medal: '🔥',
     title: '100 Dias de Edital',
-    desc: 'Resolva baterias diárias com a Lumi 3D até a data da sua prova.',
+    desc: 'Complete uma bateria por dia, 100 dias seguidos.',
     progress: { type: 'streak', goal: 100 },
   },
 ]

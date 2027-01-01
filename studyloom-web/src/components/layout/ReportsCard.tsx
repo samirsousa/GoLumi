@@ -24,7 +24,7 @@ export default function ReportsCard() {
 
   return (
     <div className="side-widget-card" style={{ marginBottom: 16 }}>
-      <span className="widget-title">🚩 Erros reportados ({reports.length})</span>
+      <span className="widget-title">Erros reportados ({reports.length})</span>
       <pre className="report-text">{text}</pre>
       <div className="report-reasons">
         <button type="button" onClick={copy}>
@@ -34,7 +34,7 @@ export default function ReportsCard() {
           Limpar
         </button>
       </div>
-      <span role="status" style={{ fontSize: '0.78rem' }}>
+      <span role="status" style={{ fontSize: '0.83rem' }}>
         {message}
       </span>
     </div>

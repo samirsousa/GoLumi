@@ -4,16 +4,19 @@ import { useGameStore } from '../../store/useGameStore'
 import { useLumiPush } from '../../store/useLumiPush'
 import MobileHeader from './MobileHeader'
 import Sidebar from './Sidebar'
-import RightPanel from './RightPanel'
 import BankGate from './BankGate'
 import BottomNav from './BottomNav'
 import LumiPushBanner from './LumiPushBanner'
 import IntroOverlay from '../onboarding/IntroOverlay'
+import LandingPage from '../../pages/LandingPage'
+import { useIntroStore } from '../../store/useIntroStore'
 import ParticlesCanvas from '../fx/ParticlesCanvas'
 import { unlockAudio } from '../../hooks/useSound'
 
 export default function AppShell() {
   const theme = useGameStore((s) => s.theme)
+  const completed = useGameStore((s) => s.onboardingCompleted)
+  const introOpen = useIntroStore((s) => s.replayOpen)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
@@ -28,7 +31,7 @@ export default function AppShell() {
         const { streak } = useGameStore.getState()
         useLumiPush
           .getState()
-          .show(`🧊 Você ficou um dia sem estudar, mas o Congelamento protegeu sua ofensiva de ${streak} dias! Resolva uma bateria hoje.`)
+          .show(`Você ficou um dia sem estudar, mas o Congelamento protegeu sua ofensiva de ${streak} dias! Resolva uma bateria hoje.`)
       }
     }
     sync()
@@ -47,6 +50,9 @@ export default function AppShell() {
     }
   }, [])
 
+  // Quem chega pela primeira vez vê a apresentação. O botão dela abre a escolha do concurso.
+  if (!completed && !introOpen) return <LandingPage />
+
   return (
     <>
       <LumiPushBanner />
@@ -58,7 +64,7 @@ export default function AppShell() {
             <Suspense
               fallback={
                 <section className="app-screen active" aria-busy="true">
-                  <p style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Carregando...</p>
+                  <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Carregando...</p>
                 </section>
               }
             >
@@ -68,7 +74,6 @@ export default function AppShell() {
             </Suspense>
           </div>
         </main>
-        <RightPanel />
       </div>
       <BottomNav />
       <IntroOverlay />

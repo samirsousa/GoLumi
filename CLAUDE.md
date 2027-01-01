@@ -4,7 +4,7 @@ App web de estudo para concursos públicos: trilha por edital, baterias de quest
 
 ## Como trabalhar
 
-- Responda em português do Brasil, com tom direto e sem emojis. Os emojis da interface fazem parte do design.
+- Responda em português do Brasil, com tom direto e sem emojis. A interface também não usa emojis: ícones ficam em `components/ui/Icon.tsx`.
 - Pergunte antes de instalar dependência ou de mudar `vite.config.ts`, `tsconfig*.json` e `eslint.config.js`.
 - Não altere `studyloom-prototipo/`, que é só referência.
 - Commits em português, no formato `tipo: descrição`. Push só quando pedirem.

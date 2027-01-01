@@ -9,7 +9,7 @@ export interface LeagueEntry extends LeagueMember {
 }
 
 export function rankMedal(rank: number) {
-  return ['🥇', '🥈', '🥉'][rank - 1] ?? String(rank)
+  return `${rank}º`
 }
 
 // Ranking da semana. `open` só fica verdadeiro com participantes reais suficientes.
@@ -22,7 +22,7 @@ export function useLeague() {
   const { data: members, isError } = useQuery({ queryKey: ['league'], queryFn: socialApi.listLeague })
 
   return useMemo(() => {
-    const me: LeagueEntry = { id: 'me', name: userName, avatar: '⚡', weekXp, streak, isPro, isMe: true }
+    const me: LeagueEntry = { id: 'me', name: userName, avatar: userName.charAt(0).toUpperCase(), weekXp, streak, isPro, isMe: true }
     const others = (members ?? []).map((m) => ({ ...m, isMe: false }))
     const entries = [...others, me].sort((a, b) => b.weekXp - a.weekXp)
     const myRank = entries.findIndex((e) => e.isMe) + 1

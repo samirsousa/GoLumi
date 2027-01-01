@@ -25,27 +25,27 @@ export function useEpicCostumes() {
     const { unlock } = costume
     if (unlock.type === 'xp' && !ownedEpics.includes(costume.id)) {
       if (!spendXp(unlock.cost)) {
-        showPush(`⚡ Faltam ${unlock.cost - totalXp} XP para desbloquear ${costume.cardTitle}. Resolva mais uma bateria!`)
+        showPush(`Faltam ${unlock.cost - totalXp} XP para esta fantasia. Resolva mais uma bateria.`)
         return
       }
       markEpicOwned(costume.id)
     } else if (unlock.type === 'contest' && unlock.areaId !== career.areaId) {
-      showPush(`${areaById(unlock.areaId).icon} Este uniforme é da área ${areaById(unlock.areaId).title}. Escolha um concurso dela no Perfil para usar.`)
+      showPush(`Este uniforme é da área ${areaById(unlock.areaId).title}. Escolha um concurso dela no Perfil para usar.`)
       navigate('/perfil')
       return
     }
 
     equipEpic(costume.id)
     triggerFeedback('reward')
-    showPush(costume.pushMsg)
+    showPush(`${costume.cardTitle}: a Lumi já está vestida.`)
   }
 
   function buttonLabel(costume: EpicCostume) {
-    if (isEquipped(costume)) return '✅ Fantasia Épica Equipada'
+    if (isEquipped(costume)) return 'Em uso'
     if (costume.unlock.type === 'xp' && !ownedEpics.includes(costume.id)) {
-      return `⚡ Desbloquear & Equipar (${costume.unlock.cost} XP)`
+      return `Comprar por ${costume.unlock.cost} XP`
     }
-    return costume.equipLabel
+    return 'Usar'
   }
 
   return { isEquipped, equip, buttonLabel }

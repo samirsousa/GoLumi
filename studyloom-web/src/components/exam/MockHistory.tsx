@@ -28,7 +28,7 @@ export default function MockHistory() {
           <div key={mine.length - i}>
             <div className="diagnosis-row-top">
               <span>
-                {h.full ? '📝 Completo' : '🏆 Rápido'} • {h.day.split('-').reverse().join('/')}
+                {h.full ? 'Completo' : 'Rápido'} em {h.day.split('-').reverse().join('/')}
               </span>
               <span>
                 {h.score} de {h.total}

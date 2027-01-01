@@ -23,7 +23,7 @@ export default function BackupCard() {
 
   return (
     <div className="diagnosis-card">
-      <span className="widget-title">💾 Backup do progresso</span>
+      <span className="widget-title">Backup do progresso</span>
       <p className="exam-text">
         Seu progresso fica só neste aparelho. Salve um arquivo para não perder nada ao trocar de celular ou limpar o
         navegador.

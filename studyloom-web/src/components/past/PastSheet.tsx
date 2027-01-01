@@ -77,21 +77,21 @@ export default function PastSheet({ exam, draft, onSave, onDeliver, onExit }: Pr
         </p>
         {exam.commented && (
           <p className="exam-text">
-            ⚠️ A banca só publica este caderno com o gabarito comentado. Cubra a justificativa de cada item e leia só
+            A banca só publica este caderno com o gabarito comentado. Cubra a justificativa de cada item e leia só
             depois de marcar.
           </p>
         )}
         <div className="past-links">
           {exam.booklets.map((url, i) => (
             <a key={url} className="card-link" href={url} target="_blank" rel="noopener noreferrer">
-              📄 Caderno{exam.booklets.length > 1 && ` ${i + 1}`}
+              Caderno{exam.booklets.length > 1 && ` ${i + 1}`}
             </a>
           ))}
         </div>
         <div className="past-clock">
-          <span role="timer">⏱️ {clock(seconds)}</span>
+          <span role="timer">{clock(seconds)}</span>
           <button type="button" className="card-link" onClick={toggleClock}>
-            {running ? '⏸️ Pausar' : seconds > 0 ? '▶️ Continuar' : '▶️ Iniciar tempo'}
+            {running ? 'Pausar' : seconds > 0 ? 'Continuar' : 'Iniciar tempo'}
           </button>
         </div>
       </div>
@@ -103,7 +103,7 @@ export default function PastSheet({ exam, draft, onSave, onDeliver, onExit }: Pr
           return (
             <div key={i} className="past-item">
               {first && (
-                <h2>{topicId === 'outras' ? '📎 Outras matérias' : `${topicById(topicId).icon} ${topicById(topicId).subject}`}</h2>
+                <h2>{topicId === 'outras' ? 'Outras matérias' : topicById(topicId).subject}</h2>
               )}
               <div className="past-row" role="group" aria-label={`Item ${i + 1}`}>
                 <span>{i + 1}</span>
@@ -130,7 +130,7 @@ export default function PastSheet({ exam, draft, onSave, onDeliver, onExit }: Pr
           {confirming ? `Corrigir com ${blank} em branco?` : `Corrigir (${answers.length - blank} de ${answers.length})`}
         </button>
         <button type="button" className="report-link" onClick={onExit}>
-          ⏸️ Guardar e continuar depois
+          Guardar e continuar depois
         </button>
       </div>
     </>

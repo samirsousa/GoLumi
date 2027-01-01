@@ -9,9 +9,9 @@ export default function WeekGoal({ weekXp, weekGoal }: Props) {
   return (
     <div>
       <div className="week-goal-top">
-        <span>{weekXp >= weekGoal ? '✅ Meta da semana batida' : 'Meta da semana'}</span>
+        <span>{weekXp >= weekGoal ? 'Meta da semana batida' : 'Meta da semana'}</span>
         <span>
-          {weekXp.toLocaleString('pt-BR')} / {weekGoal.toLocaleString('pt-BR')} XP
+          {weekXp.toLocaleString('pt-BR')} de {weekGoal.toLocaleString('pt-BR')} XP
         </span>
       </div>
       <div className="xp-progress-track">

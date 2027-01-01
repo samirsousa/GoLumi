@@ -20,5 +20,5 @@ export function changeContest(id: CareerId) {
   triggerFeedback('tap')
   useLumiPush
     .getState()
-    .show(`${career.icon} Trilha "${career.label}" ativada! O que você já concluiu nas matérias em comum continua valendo.`)
+    .show(`Trilha de ${career.label} ativada. O que você já fez nas matérias em comum continua valendo.`)
 }

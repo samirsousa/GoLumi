@@ -2,7 +2,8 @@
 \set ON_ERROR_STOP on
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz,
+  raw_user_meta_data jsonb default '{}', raw_app_meta_data jsonb default '{"provider":"email"}');
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth, public to anon, authenticated, service_role;
@@ -10,8 +11,7 @@ grant usage on schema auth, public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 \i /api/supabase/migrations/0001_inicial.sql
-
-insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
+\i /api/supabase/migrations/0002_aceites.sql
 
 create function public.deny(cmd text) returns void language plpgsql as $$
 begin
@@ -28,6 +28,19 @@ begin
   if got is distinct from want then raise exception 'FALHA %: veio %, esperado %', label, got, want; end if;
   raise notice 'ok   %', label;
 end $$;
+
+-- Cadastro: sem versão publicada, sem aceite ou com versão antiga, a conta não é criada
+select deny($$insert into auth.users (id, raw_user_meta_data) values (gen_random_uuid(), '{"terms_version":"2027-02-01"}')$$);
+insert into terms_versions values ('2027-01-01'), ('2027-02-01');
+select deny($$insert into auth.users (id) values (gen_random_uuid())$$);
+select deny($$insert into auth.users (id, raw_user_meta_data) values (gen_random_uuid(), '{"terms_version":"2027-01-01"}')$$);
+-- A aceita os termos e as ofertas. B aceita só os termos. C entra pelo Google, sem aceite.
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000a', 'a@teste', now(), '{"terms_version":"2027-02-01","marketing":true}'),
+  ('00000000-0000-0000-0000-00000000000b', 'b@teste', now(), '{"terms_version":"2027-02-01","marketing":false}');
+insert into auth.users (id, email, email_confirmed_at, raw_app_meta_data)
+  values ('00000000-0000-0000-0000-00000000000c', 'c@teste', now(), '{"provider":"google"}');
+select same('aceites do cadastro registrados', (select count(*) from terms_acceptances), 2::bigint);
 
 -- Aluno A
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
@@ -55,6 +68,35 @@ select same('B nao ve progresso de A', (select count(*) from progress), 0::bigin
 select same('B nao ve avisos de A', (select count(*) from question_reports), 0::bigint);
 update progress set state = '{}'; delete from progress; delete from profiles;
 
+-- Aceite e ofertas
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select same('C precisa aceitar', needs_terms(), true);
+select deny($$insert into terms_acceptances (version) values ('2027-01-01')$$);
+select deny($$insert into terms_acceptances (version, accepted_at) values ('2027-02-01', '2020-01-01')$$);
+insert into terms_acceptances (version) values ('2027-02-01');
+select same('C aceitou', needs_terms(), false);
+select same('C nao ve aceite dos outros', (select count(*) from terms_acceptances), 1::bigint);
+select deny($$update terms_acceptances set accepted_at = now()$$); select deny($$delete from terms_acceptances$$);
+select same('C nao ve ofertas de A', (select count(id) from marketing_consents), 0::bigint);
+select deny($$insert into marketing_consents (user_id, granted) values ('00000000-0000-0000-0000-00000000000b', true)$$);
+select deny($$insert into marketing_consents (granted, source) values (true, 'signup')$$);
+select deny($$select unsubscribe_token from marketing_consents$$); select deny($$select * from marketing_recipients$$);
+select deny($$insert into terms_versions values ('2027-03-01')$$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+insert into marketing_consents (granted) values (true); insert into marketing_consents (granted) values (false);
+select deny($$delete from marketing_consents$$); select deny($$update marketing_consents set granted = true$$);
+set role service_role;
+select same('so A recebe ofertas', (select string_agg(email, ',') from marketing_recipients), 'a@teste');
+select set_config('teste.token', unsubscribe_token::text, false) from marketing_recipients;
+set role anon; set request.jwt.claim.sub = '';
+select unsubscribe(gen_random_uuid());
+select unsubscribe(current_setting('teste.token')::uuid); select unsubscribe(current_setting('teste.token')::uuid);
+select deny($$select * from terms_acceptances$$); select deny($$select * from marketing_consents$$);
+set role service_role;
+select same('descadastro sem login funciona', (select count(*) from marketing_recipients), 0::bigint);
+select same('clique repetido grava uma vez', (select count(*) from marketing_consents where source = 'email_link'), 1::bigint);
+select same('texto do aceite de ofertas guardado', (select bool_and(wording like 'Quero receber%') from marketing_consents), true);
+
 -- Visitante sem login
 set role anon; set request.jwt.claim.sub = '';
 select deny($$select * from profiles$$); select deny($$select * from progress$$);
@@ -79,7 +121,14 @@ select same('periodo vencido encerra o Pro', is_pro(), false);
 -- Excluir a conta apaga tudo (LGPD)
 reset role; delete from auth.users where id = '00000000-0000-0000-0000-00000000000a';
 select same('conta excluida leva os dados', (select count(*) from profiles) + (select count(*) from progress)
-  + (select count(*) from subscriptions) + (select count(*) from question_reports), 0::bigint);
+  + (select count(*) from subscriptions) + (select count(*) from question_reports)
+  + (select count(*) from terms_acceptances where user_id = '00000000-0000-0000-0000-00000000000a')
+  + (select count(*) from marketing_consents where user_id = '00000000-0000-0000-0000-00000000000a'), 0::bigint);
+-- Versão nova dos termos: todos aceitam de novo
+insert into terms_versions values ('2027-03-01');
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select same('versao nova pede novo aceite', needs_terms(), true);
+reset role;
 select same('toda tabela publica tem RLS', (select count(*) from pg_class where relnamespace = 'public'::regnamespace
   and relkind = 'r' and not relrowsecurity), 0::bigint);
 \echo TODOS OS TESTES PASSARAM

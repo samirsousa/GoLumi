@@ -10,11 +10,11 @@ export default function ReportError({ questionId }: { questionId: string }) {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
 
-  if (reported) return <p className="report-done">🚩 Aviso salvo. Para enviar, copie seus avisos no Perfil.</p>
+  if (reported) return <p className="report-done">Aviso salvo. Para enviar, copie seus avisos no Perfil.</p>
   if (!open) {
     return (
       <button type="button" className="report-link" onClick={() => setOpen(true)}>
-        🚩 Reportar erro nesta questão
+        Reportar erro nesta questão
       </button>
     )
   }

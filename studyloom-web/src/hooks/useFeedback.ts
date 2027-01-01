@@ -8,6 +8,7 @@ export type FeedbackEvent =
   | 'bonus'
   | 'wrong'
   | 'batteryComplete'
+  | 'topicComplete'
   | 'reward'
   | 'proActivated'
   | 'freeze'
@@ -16,7 +17,7 @@ export type FeedbackEvent =
 
 interface Recipe {
   sound?: SoundType
-  // Partículas com atraso opcional em ms, para encadear confete e chamas
+  // Partículas com atraso opcional em ms, para encadear confete e bolinhas
   particles?: [ParticleMode, number?][]
   vibrate?: number | number[]
 }
@@ -28,15 +29,17 @@ const DOUBLE = [60, 40, 60]
 const recipes: Record<FeedbackEvent, Recipe> = {
   tap: { sound: 'pop' },
   correct: { sound: 'correct', vibrate: SHORT },
-  // Confete só quando o acerto vem com o bônus 2x
-  bonus: { sound: 'correct', particles: [['confetti']], vibrate: SHORT },
+  // Sem partículas no meio da questão, para não atrapalhar a leitura do comentário (Etapa 20)
+  bonus: { sound: 'correct', vibrate: SHORT },
   wrong: { sound: 'wrong', vibrate: DOUBLE },
-  batteryComplete: { sound: 'fanfare', particles: [['confetti'], ['flames', 300]], vibrate: SHORT },
+  batteryComplete: { sound: 'fanfare', particles: [['bubbles', 350]], vibrate: SHORT },
+  // Matéria inteira concluída: as bolinhas se preenchem em sequência e o confete vem no fim
+  topicComplete: { sound: 'fanfare', particles: [['bubbles', 300], ['confetti', 900], ['confetti', 1400]], vibrate: DOUBLE },
   reward: { sound: 'fanfare', particles: [['confetti']], vibrate: SHORT },
-  proActivated: { sound: 'fanfare', particles: [['confetti'], ['hearts', 250]], vibrate: SHORT },
+  proActivated: { sound: 'fanfare', particles: [['confetti'], ['bubbles', 250]], vibrate: SHORT },
   freeze: { sound: 'correct', particles: [['confetti']] },
-  highFive: { sound: 'correct', particles: [['flames']], vibrate: SHORT },
-  onboardingDone: { sound: 'fanfare', particles: [['confetti'], ['flames']] },
+  highFive: { sound: 'correct', particles: [['bubbles']], vibrate: SHORT },
+  onboardingDone: { sound: 'fanfare', particles: [['bubbles'], ['confetti', 300]] },
 }
 
 export function triggerFeedback(event: FeedbackEvent) {

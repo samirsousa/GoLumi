@@ -12,11 +12,12 @@ export default function MockReview({ questions, answers }: Props) {
     <div className="mock-review">
       {questions.map((q, i) => {
         const answer = answers[i]
-        const mark = answer === null ? '⬜' : answer === q.answer ? '✅' : '❌'
+        const mark = answer === null ? 'Em branco' : answer === q.answer ? 'Certa' : 'Errada'
         return (
           <details key={q.id}>
             <summary>
-              {mark} {i + 1}. {q.question}
+              <span className={`review-mark ${answer === null ? '' : answer === q.answer ? 'right' : 'wrong'}`}>{mark}</span>{' '}
+              {i + 1}. {q.question}
             </summary>
             {q.type === 'multiple_choice' && (
               <ul>
@@ -28,7 +29,7 @@ export default function MockReview({ questions, answers }: Props) {
               </ul>
             )}
             <p>
-              Sua resposta: {answer ?? 'em branco'} • <strong>Gabarito: {q.answer}</strong>
+              Sua resposta: {answer ?? 'em branco'}. <strong>Gabarito: {q.answer}</strong>
             </p>
             <p>{q.explanation}</p>
             {q.source && <p>Base legal: {q.source}</p>}

@@ -1,90 +1,42 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import EpicCostumeCard from '../components/lumi/EpicCostumeCard'
+import DiagnosisCard from '../components/diagnosis/DiagnosisCard'
+import ContestSwitch from '../components/layout/ContestSwitch'
 import LegalLinks from '../components/layout/LegalLinks'
 import ReportsCard from '../components/layout/ReportsCard'
+import LumiAvatar from '../components/lumi/LumiAvatar'
 import BackupCard from '../components/profile/BackupCard'
 import ReminderCard from '../components/profile/ReminderCard'
-import ContestSwitch from '../components/layout/ContestSwitch'
-import DiagnosisCard from '../components/diagnosis/DiagnosisCard'
-import LumiAvatar from '../components/lumi/LumiAvatar'
+import Icon, { type IconName } from '../components/ui/Icon'
 import { achievements } from '../data/achievements'
-import { careerById } from '../data/careers'
-import {
-  ACCESSORY_POSE,
-  accessoryOptions,
-  basePoses,
-  epicCostumes,
-  furOptions,
-  type AccessoryOption,
-  type BasePose,
-  type FurOption,
-} from '../data/wardrobe'
-import { useFeedback } from '../hooks/useFeedback'
 import { useGameStore } from '../store/useGameStore'
-import { useLumiLook, useLumiStore } from '../store/useLumiStore'
-import { useLumiPush } from '../store/useLumiPush'
 import { useIntroStore } from '../store/useIntroStore'
-
-type WardrobeTab = 'free' | 'epic'
+import { useLumiStore } from '../store/useLumiStore'
 
 export default function ProfilePage() {
   const navigate = useNavigate()
   const replayIntro = useIntroStore((s) => s.replay)
-  const soundEnabled = useGameStore((s) => s.soundEnabled)
-  const toggleSound = useGameStore((s) => s.toggleSound)
-  const resetProgress = useGameStore((s) => s.resetProgress)
-  const { userName, careerId, streak, totalXp, weekXp, isPro, answeredTotal, correctTotal, bestLawStreak } = useGameStore()
+  const resetLumi = useLumiStore((s) => s.reset)
   const {
-    furKey,
-    accessoryKey,
-    basePoseKey,
-    activeEpicId,
-    setFur,
-    setAccessory,
-    equipBasePose,
-    reset: resetLumi,
-  } = useLumiStore()
-  const look = useLumiLook()
-  const showPush = useLumiPush((s) => s.show)
-  const fx = useFeedback()
-  const [tab, setTab] = useState<WardrobeTab>('free')
+    userName,
+    careerId,
+    streak,
+    isPro,
+    answeredTotal,
+    correctTotal,
+    bestLawStreak,
+    mockHistory,
+    soundEnabled,
+    toggleSound,
+    resetProgress,
+  } = useGameStore()
 
-  const accuracy =
-    answeredTotal > 0 ? `${Math.round((correctTotal / answeredTotal) * 100)}%` : '—'
-
-  const achievementRows = achievements.map((a) => {
-    const current = Math.min(a.progress.type === 'streak' ? streak : bestLawStreak, a.progress.goal)
-    return { ...a, current, goal: a.progress.goal, done: current >= a.progress.goal }
-  })
-  const achievedCount = achievementRows.filter((a) => a.done).length
-
-  function chooseFur(fur: FurOption) {
-    setFur(fur.key)
-    fx('tap')
-    showPush(`🦊 Pelagem gratuita "${fur.label}" aplicada no seu avatar Lumi 3D!`)
-  }
-
-  function chooseAccessory(acc: AccessoryOption) {
-    setAccessory(acc.key)
-    fx('tap')
-    showPush(
-      acc.key === 'none'
-        ? '🎒 Acessório removido da Lumi 3D.'
-        : `🎒 "${acc.label}" aplicado na Lumi Padrão! Os acessórios usam a pose Padrão.`,
-    )
-  }
-
-  function choosePose(pose: BasePose) {
-    const hadAccessory = accessoryKey !== 'none' && pose.key !== ACCESSORY_POSE
-    equipBasePose(pose.key)
-    fx('tap')
-    showPush(
-      hadAccessory
-        ? `🦊 "${pose.skinTitle}" equipado! Os acessórios só existem na pose Padrão e foram guardados.`
-        : `🦊 Estilo gratuito "${pose.skinTitle}" equipado na Lumi 3D!`,
-    )
-  }
+  const last = mockHistory.filter((h) => h.full && h.careerId === careerId).at(-1)
+  const stats = [
+    { value: answeredTotal > 0 ? `${Math.round((correctTotal / answeredTotal) * 100)}%` : '–', label: 'de acerto' },
+    { value: answeredTotal.toLocaleString('pt-BR'), label: 'questões respondidas' },
+    { value: last ? `${last.score} de ${last.total}` : '–', label: 'no último simulado completo' },
+    { value: String(streak), label: streak === 1 ? 'dia seguido' : 'dias seguidos' },
+  ]
 
   // Apaga o progresso salvo neste aparelho. Tema e som ficam.
   function eraseProgress() {
@@ -97,292 +49,97 @@ export default function ProfilePage() {
     navigate('/')
   }
 
+  const links: { icon: IconName; label: string; go: () => void }[] = [
+    { icon: 'shirt', label: 'Mudar o visual da Lumi', go: () => navigate('/loja') },
+    { icon: 'trophy', label: 'Ligas e meta da semana', go: () => navigate('/ligas') },
+    { icon: 'users', label: 'Comunidade', go: () => navigate('/comunidade') },
+    {
+      icon: 'replay',
+      label: 'Rever a abertura',
+      go: () => {
+        navigate('/')
+        replayIntro()
+      },
+    },
+  ]
+
   return (
-    <section className="app-screen active" id="screen-profile" aria-label="Perfil do Concurseiro">
-      <div className="profile-header-card">
-        <div className="lumi-avatar-stage-3d" id="profile-avatar-stage">
-          <LumiAvatar alt="Avatar Padrão Obrigatório: Raposa 3D Lumi" />
-          <div className="lumi-avatar-tag">{look.skinTag}</div>
+    <section className="app-screen active" id="screen-profile" aria-label="Perfil e desempenho">
+      <header className="profile-head">
+        <div className="profile-lumi">
+          <LumiAvatar alt="Sua Lumi" />
         </div>
+        <div>
+          <h1>{userName}</h1>
+          <p>{isPro ? 'Plano Pro' : 'Plano grátis'}</p>
+        </div>
+      </header>
 
-        <div style={{ flex: 1 }}>
-          <span className="default-avatar-pill">
-            🎓 Avatar Padrão Oficial: Lumi Aprovada (Capelo &amp; Diploma)
-          </span>
-          <div style={{ fontSize: '1.25rem', fontWeight: 900 }}>
-            {userName} • Concurseiro GoLumi
+      <dl className="stat-strip">
+        {stats.map((s) => (
+          <div key={s.label}>
+            <dt>{s.label}</dt>
+            <dd>{s.value}</dd>
           </div>
-          <div
-            style={{
-              fontSize: '0.82rem',
-              color: 'var(--emerald-400)',
-              fontWeight: 800,
-              marginTop: 3,
-            }}
-          >
-            🎯 Foco: {careerById(careerId).label}
-          </div>
-          <div
-            style={{
-              fontSize: '0.76rem',
-              color: 'var(--text-secondary)',
-              marginTop: 4,
-              fontWeight: 700,
-            }}
-          >
-            Visual: {look.skinTitle} • Pelagem: {look.furLabel}
-            {` • ${look.accessoryLabel}`}
-          </div>
-          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
-            {isPro
-              ? '💎 Assinante GoLumi Pro (Simulados ilimitados, evolução e treino montado)'
-              : 'Plano Atual: GoLumi Gratuito'}
-          </div>
-        </div>
-      </div>
-
-      <div className="profile-stats-grid">
-        <div className="p-stat-card">
-          <span style={{ fontSize: '1.6rem' }}>🔥</span>
-          <div>
-            <div className="p-stat-val">{streak} Dias</div>
-            <div className="p-stat-lbl">Ofensiva de Estudo</div>
-          </div>
-        </div>
-        <div className="p-stat-card">
-          <span style={{ fontSize: '1.6rem' }}>⚡</span>
-          <div>
-            <div className="p-stat-val">{totalXp.toLocaleString('pt-BR')} XP</div>
-            <div className="p-stat-lbl">Total de XP (c/ Bônus 2x)</div>
-          </div>
-        </div>
-        <div className="p-stat-card">
-          <span style={{ fontSize: '1.6rem' }}>🏆</span>
-          <div>
-            <div className="p-stat-val">{weekXp.toLocaleString('pt-BR')} XP</div>
-            <div className="p-stat-lbl">Nesta Semana</div>
-          </div>
-        </div>
-        <div className="p-stat-card">
-          <span style={{ fontSize: '1.6rem' }}>🎯</span>
-          <div>
-            <div className="p-stat-val">{accuracy}</div>
-            <div className="p-stat-lbl">Taxa de Acerto</div>
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
 
       <ContestSwitch />
-      <ReportsCard />
-
       <DiagnosisCard />
-      <ReminderCard />
-      <BackupCard />
 
-      <div className="avatar-creator-box" style={{ marginTop: 18 }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 8,
-          }}
-        >
-          <div>
-            <span style={{ fontWeight: 900, fontSize: '1.02rem' }}>
-              🦊 Guarda-Roupas &amp; Customização da Lumi 3D
-            </span>
-            <div
-              style={{
-                fontSize: '0.76rem',
-                color: 'var(--text-secondary)',
-                fontWeight: 600,
-                marginTop: 2,
-              }}
-            >
-              A raposa 3D Lumi é o seu avatar oficial! Customize cores de pelagem, acessórios de
-              estudo ou equipe Fantasias Épicas.
+      <section className="panel">
+        <h2>Conquistas</h2>
+        {achievements.map((a) => {
+          const { type, goal } = a.progress
+          const current = Math.min(type === 'streak' ? streak : bestLawStreak, goal)
+          return (
+            <div key={a.id}>
+              <div className="score-top">
+                <span>{a.title}</span>
+                <span>{current >= goal ? 'Conquistada' : `${current} de ${goal}`}</span>
+              </div>
+              <div className="score-track">
+                <div className="score-fill" style={{ width: `${(current / goal) * 100}%` }} />
+              </div>
+              <p className="diagnosis-detail">{a.desc}</p>
             </div>
-          </div>
-          <span style={{ fontSize: '0.74rem', color: 'var(--orange-400)', fontWeight: 900 }}>
-            Preview 3D Instantâneo
-          </span>
-        </div>
+          )
+        })}
+      </section>
 
-        <div className="wardrobe-tabs-bar">
-          <button
-            type="button"
-            className={`wardrobe-tab-btn${tab === 'free' ? ' active' : ''}`}
-            onClick={() => {
-              fx('tap')
-              setTab('free')
-            }}
-          >
-            <span>🎒 Estilos Gratuitos (Free)</span>
-          </button>
-          <button
-            type="button"
-            className={`wardrobe-tab-btn${tab === 'epic' ? ' active' : ''}`}
-            onClick={() => {
-              fx('tap')
-              setTab('epic')
-            }}
-          >
-            <span>👑 Fantasias Épicas (XP / Concursos)</span>
-          </button>
-        </div>
-
-        <div className={`wardrobe-pane${tab === 'free' ? ' active' : ''}`}>
-          <div className="creator-row" style={{ marginTop: 4 }}>
-            <div className="creator-row-label">
-              Cores de Pelagem da Lumi 3D{' '}
-              <span className="free-tag-pill">✓ 100% Grátis • Desbloqueado</span>
-            </div>
-            <div className="creator-swatches">
-              {furOptions.map((fur) => (
-                <button
-                  key={fur.key}
-                  type="button"
-                  className={`swatch-btn${furKey === fur.key ? ' active' : ''}`}
-                  onClick={() => chooseFur(fur)}
-                >
-                  <span className="fur-swatch-dot" style={{ background: fur.swatch }} />
-                  <span>{fur.buttonLabel}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="creator-row">
-            <div className="creator-row-label">
-              Acessórios Simples de Concurseiro (na pose Padrão){' '}
-              <span className="free-tag-pill">✓ 100% Grátis • Desbloqueado</span>
-            </div>
-            <div className="creator-swatches">
-              {accessoryOptions.map((acc) => (
-                <button
-                  key={acc.key}
-                  type="button"
-                  className={`swatch-btn${accessoryKey === acc.key ? ' active' : ''}`}
-                  onClick={() => chooseAccessory(acc)}
-                >
-                  {acc.buttonLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="creator-row">
-            <div className="creator-row-label">
-              Visual Base &amp; Poses de Aprovação (Capelo &amp; Diploma){' '}
-              <span className="free-tag-pill">✓ 100% Grátis • Desbloqueado</span>
-            </div>
-            <div className="creator-swatches">
-              {basePoses.map((pose) => (
-                <button
-                  key={pose.key}
-                  type="button"
-                  // Com uma fantasia épica equipada, nenhuma pose base fica marcada
-                  className={`swatch-btn${!activeEpicId && basePoseKey === pose.key ? ' active' : ''}`}
-                  onClick={() => choosePose(pose)}
-                >
-                  {pose.buttonLabel}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className={`wardrobe-pane${tab === 'epic' ? ' active' : ''}`}>
-          <div className="epic-costumes-grid">
-            {epicCostumes.map((costume) => (
-              <EpicCostumeCard key={costume.id} costume={costume} idPrefix="prof" />
-            ))}
-          </div>
-        </div>
+      <ReportsCard />
+      <div className="two-up">
+        <ReminderCard />
+        <BackupCard />
       </div>
 
-      <div className="section-block-title">
-        <span>🏅 Medalhas e Conquistas do Concurseiro</span>
-        <span style={{ color: 'var(--emerald-400)' }}>
-          {achievedCount} / {achievementRows.length} Conquistadas
-        </span>
-      </div>
-
-      {achievementRows.map((a) => (
-        <div key={a.id} className="achievement-card">
-          <div className="ach-medal">{a.medal}</div>
-          <div style={{ flex: 1 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                fontSize: '0.9rem',
-                fontWeight: 900,
-              }}
-            >
-              <span>{a.title}</span>
-              <span style={{ color: a.done ? 'var(--emerald-400)' : 'var(--orange-400)' }}>
-                {a.done ? 'Nível MAX' : `${a.current} / ${a.goal}`}
-              </span>
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{a.desc}</div>
-            <div className="ach-progress-track">
-              <div
-                className="ach-progress-fill"
-                style={{ width: `${Math.round((a.current / a.goal) * 100)}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      ))}
-
-      {/* No mobile a barra lateral some, então estes controles ficam aqui também */}
-      <button
-        type="button"
-        className="sidebar-util-btn"
-        style={{ marginTop: 18 }}
-        onClick={() => navigate('/ligas')}
-      >
-        🏆 Ligas e meta da semana
-      </button>
-      <button
-        type="button"
-        className="sidebar-util-btn"
-        style={{ marginTop: 10 }}
-        onClick={() => navigate('/comunidade')}
-      >
-        ❤️ Comunidade
-      </button>
-      <button
-        type="button"
-        className="sidebar-util-btn"
-        style={{ marginTop: 10 }}
-        onClick={toggleSound}
-        aria-pressed={soundEnabled}
-      >
-        {soundEnabled ? '🔊 Sons e vibração: ligados' : '🔇 Sons e vibração: desligados'}
-      </button>
-      <button
-        type="button"
-        className="sidebar-util-btn"
-        style={{ marginTop: 10 }}
-        onClick={() => {
-          navigate('/')
-          replayIntro()
-        }}
-      >
-        🎬 Rever abertura
-      </button>
-      <button
-        type="button"
-        className="sidebar-util-btn"
-        style={{ marginTop: 10, color: 'var(--heart-red)' }}
-        onClick={eraseProgress}
-      >
-        🗑️ Apagar meu progresso
-      </button>
+      <section className="panel">
+        <h2>Mais opções</h2>
+        <ul className="link-list">
+          {links.map((l) => (
+            <li key={l.label}>
+              <button type="button" onClick={l.go}>
+                <Icon name={l.icon} />
+                <span>{l.label}</span>
+                <Icon name="chevron" size={18} />
+              </button>
+            </li>
+          ))}
+          <li>
+            <button type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
+              <Icon name={soundEnabled ? 'volume' : 'mute'} />
+              <span>Sons e vibração</span>
+              <small>{soundEnabled ? 'Ligados' : 'Desligados'}</small>
+            </button>
+          </li>
+          <li>
+            <button type="button" className="danger" onClick={eraseProgress}>
+              <Icon name="trash" />
+              <span>Apagar meu progresso</span>
+            </button>
+          </li>
+        </ul>
+      </section>
       <LegalLinks />
     </section>
   )

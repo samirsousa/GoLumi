@@ -12,14 +12,14 @@ export interface ProPlan {
 export const proPlans: ProPlan[] = [
   {
     id: 'annual',
-    label: 'Plano Anual',
+    label: 'Plano anual',
     monthlyPrice: 29.9,
     billingNote: 'Cobrado uma vez por ano',
     ctaLabel: 'Assinar plano anual',
   },
   {
     id: 'monthly',
-    label: 'Plano Mensal',
+    label: 'Plano mensal',
     monthlyPrice: 59.9,
     billingNote: 'Cancele quando quiser, sem multa',
     ctaLabel: 'Assinar plano mensal',
@@ -38,7 +38,6 @@ export function annualSavings() {
 }
 
 export interface ProDiff {
-  icon: string
   label: string
   free: string
   pro: string
@@ -46,14 +45,14 @@ export interface ProDiff {
 
 // Só o que já funciona no app
 export const proDiffs: ProDiff[] = [
-  { icon: '🏛️', label: 'Correção de provas oficiais', free: '1 no total', pro: 'Ilimitadas' },
-  { icon: '📝', label: 'Simulado completo', free: '1 no total', pro: 'Ilimitados' },
-  { icon: '📈', label: 'Evolução da sua nota', free: 'Só o último', pro: 'Histórico' },
-  { icon: '📊', label: 'Diagnóstico', free: 'Por matéria', pro: 'Por assunto' },
-  { icon: '🎯', label: 'Treino dos pontos fracos', free: 'Não', pro: 'Ilimitado' },
-  { icon: '🎛️', label: 'Montar treino por assunto', free: 'Não', pro: 'Até 30 questões' },
-  { icon: '📖', label: 'Resumo de véspera', free: 'O que já viu', pro: 'Trilha inteira' },
-  { icon: '🏆', label: 'Simulado rápido', free: '1 por dia', pro: 'Ilimitados' },
+  { label: 'Correção de provas oficiais', free: '1 no total', pro: 'Ilimitadas' },
+  { label: 'Simulado completo', free: '1 no total', pro: 'Ilimitados' },
+  { label: 'Evolução da sua nota', free: 'Só o último', pro: 'Histórico' },
+  { label: 'Diagnóstico', free: 'Por matéria', pro: 'Por assunto' },
+  { label: 'Treino dos pontos fracos', free: 'Não', pro: 'Ilimitado' },
+  { label: 'Montar treino por assunto', free: 'Não', pro: 'Até 30 questões' },
+  { label: 'Resumo de véspera', free: 'O que já viu', pro: 'Trilha inteira' },
+  { label: 'Simulado rápido', free: '1 por dia', pro: 'Ilimitados' },
 ]
 
 // Recursos planejados. Não fazem parte da assinatura enquanto não existirem.

@@ -3,11 +3,8 @@ import { careerById } from '../../data/careers'
 import type { PastExam } from '../../data/pastExams'
 import { topicById, type TopicId } from '../../data/questions'
 import { useGameStore } from '../../store/useGameStore'
+import ScoreBar from '../ui/ScoreBar'
 import { clock, gradePast, losses, type PastResult } from '../../utils/pastExam'
-
-function pct(value: number, total: number) {
-  return `${Math.max(0, Math.min(100, (value / total) * 100))}%`
-}
 
 // Correção da prova oficial: nota, mínimos do edital, perda por matéria e item a item
 export default function PastReport({ exam, result }: { exam: PastExam; result: PastResult }) {
@@ -18,7 +15,7 @@ export default function PastReport({ exam, result }: { exam: PastExam; result: P
   const lost = losses(g.rows)
   const weak = lost.flatMap((r) => (career.topics.includes(r.topicId as TopicId) ? [r.topicId] : [])).slice(0, 3)
   const answered = g.correct + g.wrong
-  const name = (id: TopicId | 'outras') => (id === 'outras' ? '📎 Outras matérias' : `${topicById(id).icon} ${topicById(id).subject}`)
+  const name = (id: TopicId | 'outras') => (id === 'outras' ? 'Outras matérias' : topicById(id).subject)
 
   return (
     <div className="exam-report">
@@ -61,37 +58,24 @@ export default function PastReport({ exam, result }: { exam: PastExam; result: P
 
       {g.blocks.length > 1 && (
         <>
-          <h3>📏 Nota por bloco</h3>
+          <h3>Nota por bloco</h3>
           {g.blocks.map((b) => {
             const value = exam.minByHits ? b.hits : b.score
             return (
-              <div key={b.label}>
-                <div className="diagnosis-row-top">
-                  <span>
-                    {b.min > 0 && (value >= b.min ? '✅ ' : '❌ ')}
-                    {b.label}
-                  </span>
-                  <span>
-                    {value} de {b.valid}
-                  </span>
-                </div>
-                <div className="ach-progress-track exam-track">
-                  <div className="ach-progress-fill" style={{ width: pct(value, b.valid) }} />
-                  {b.min > 0 && <span className="exam-min" style={{ left: pct(b.min, b.valid) }} />}
-                </div>
-                {b.min > 0 && (
-                  <div className="diagnosis-detail">
-                    Mínimo do edital: {b.min}
-                    {exam.minByHits && ' acertos'}
-                  </div>
-                )}
-              </div>
+              <ScoreBar
+                key={b.label}
+                label={b.label}
+                value={value}
+                total={b.valid}
+                min={b.min}
+                detail={exam.minByHits && b.min > 0 ? `Mínimo do edital: ${b.min} acertos` : undefined}
+              />
             )
           })}
         </>
       )}
 
-      <h3>🎯 Onde ficaram os seus pontos</h3>
+      <h3>Onde ficaram os seus pontos</h3>
       {lost.map((r) => (
         <div key={r.topicId} className="exam-topic">
           <div>
@@ -109,7 +93,7 @@ export default function PastReport({ exam, result }: { exam: PastExam; result: P
           className={`primary-3d-btn${isPro ? '' : ' gold'}`}
           onClick={() => navigate(isPro ? `/quiz?modo=treino&materia=${weak.join(',')}&n=20` : '/pro')}
         >
-          {isPro ? 'Treinar o que mais custou pontos' : '💎 Treinar o que mais custou pontos'}
+          Treinar o que mais custou pontos
         </button>
       )}
 
@@ -135,7 +119,7 @@ export default function PastReport({ exam, result }: { exam: PastExam; result: P
       <div className="past-links">
         {exam.keys.map((url, i) => (
           <a key={url} className="card-link" href={url} target="_blank" rel="noopener noreferrer">
-            ✅ Gabarito oficial{exam.keys.length > 1 && ` ${i + 1}`}
+            Gabarito oficial{exam.keys.length > 1 && ` ${i + 1}`}
           </a>
         ))}
       </div>

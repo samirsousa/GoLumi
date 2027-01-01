@@ -15,7 +15,7 @@ export default function ReminderCard() {
 
   return (
     <div className="diagnosis-card">
-      <span className="widget-title">⏰ Lembrete diário</span>
+      <span className="widget-title">Lembrete diário</span>
       <p className="exam-text">
         Coloque o horário de estudo no seu calendário, com aviso todos os dias{until && ' até a prova'}.
       </p>

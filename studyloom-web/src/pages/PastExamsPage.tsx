@@ -36,7 +36,7 @@ function PastList() {
 
   return (
     <section className="app-screen active" id="screen-past" aria-label="Provas oficiais">
-      <Heading title="🏛️ Provas Oficiais" sub={`Resolva as provas que já caíram e corrija com o gabarito definitivo`} />
+      <Heading title="Provas oficiais" sub={`Resolva as provas que já caíram e corrija com o gabarito definitivo`} />
       <div className="diagnosis-card">
         <p className="exam-text">
           O caderno abre no site da banca. Aqui você marca as respostas, e o app calcula a nota pelas regras do edital
@@ -78,7 +78,7 @@ function PastList() {
               </button>
             ) : (
               <button type="button" className="primary-3d-btn gold" onClick={() => navigate('/pro')}>
-                💎 Corrigir esta prova
+                Corrigir esta prova
               </button>
             )}
             {last && (
@@ -136,7 +136,7 @@ function PastSession({ exam }: { exam: PastExam }) {
 
   return (
     <section className="app-screen active" id="screen-past" aria-label={`Prova oficial: ${exam.role}`}>
-      <Heading title={exam.role} sub={`${exam.board} • ${appliedIn(exam.day)} • ${exam.key.length} itens`} />
+      <Heading title={exam.role} sub={`${exam.board}, ${appliedIn(exam.day)}, ${exam.key.length} itens`} />
       {result ? (
         <>
           <div className="diagnosis-card">
@@ -152,7 +152,7 @@ function PastSession({ exam }: { exam: PastExam }) {
         <div className="diagnosis-card">
           <p className="exam-text">Você já usou a correção grátis. No Pro, corrija quantas provas oficiais quiser.</p>
           <button type="button" className="primary-3d-btn gold" onClick={() => navigate('/pro')}>
-            💎 Conhecer o Pro
+            Conhecer o Pro
           </button>
         </div>
       )}

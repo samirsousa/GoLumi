@@ -9,24 +9,21 @@ export type EpicId = 'dino' | 'judge' | 'auditor'
 export interface FurOption {
   key: FurKey
   label: string
-  buttonLabel: string
   swatch: string
 }
 
 export interface AccessoryOption {
   key: AccessoryKey
   label: string
-  buttonLabel: string
   // Imagem própria da Lumi com o acessório, só na pose Padrão (hero)
-  look?: { imgPath: string; skinTag: string; skinTitle: string }
+  look?: { imgPath: string; skinTitle: string }
 }
 
 export interface BasePose {
   key: BasePoseKey
+  label: string
   imgPath: string
-  skinTag: string
   skinTitle: string
-  buttonLabel: string
 }
 
 // Como cada fantasia épica é liberada
@@ -39,69 +36,54 @@ export interface EpicCostume {
   id: EpicId
   imgPath: string
   imgAlt: string
-  skinTag: string
   skinTitle: string
   cardTitle: string
-  cardDesc: string
-  tierBadge: string
-  tierClass: string
   unlockReq: string
-  equipLabel: string
-  pushMsg: string
   unlock: EpicUnlock
 }
 
 export const furOptions: FurOption[] = [
   {
     key: 'classic',
-    label: 'Laranja Clássico',
-    buttonLabel: 'Laranja Clássico (Padrão)',
+    label: 'Laranja',
     swatch: 'linear-gradient(135deg, #FF5722, #FB923C)',
   },
   {
     key: 'urban-grey',
-    label: 'Cinza Urbano',
-    buttonLabel: 'Cinza Urbano',
+    label: 'Cinza',
     swatch: 'linear-gradient(135deg, #64748B, #CBD5E1)',
   },
   {
     key: 'cream',
-    label: 'Creme Suave',
-    buttonLabel: 'Creme Suave',
+    label: 'Creme',
     swatch: 'linear-gradient(135deg, #FDE68A, #FFFBEB)',
   },
 ]
 
 export const accessoryOptions: AccessoryOption[] = [
-  { key: 'none', label: 'Sem Acessório', buttonLabel: '✨ Sem Acessório' },
+  { key: 'none', label: 'Nenhum' },
   {
     key: 'glasses',
-    label: 'Óculos de Grau de Concurseiro',
-    buttonLabel: '👓 Óculos de Grau de Concurseiro',
+    label: 'Óculos',
     look: {
       imgPath: asset('/assets/lumi-hero-glasses.webp'),
-      skinTag: 'Lumi de Óculos 👓',
-      skinTitle: 'Lumi Padrão com Óculos de Grau',
+      skinTitle: 'Lumi de óculos',
     },
   },
   {
     key: 'headphones',
-    label: 'Fones de Ouvido para Estudo',
-    buttonLabel: '🎧 Fones de Ouvido para Estudo',
+    label: 'Fones',
     look: {
       imgPath: asset('/assets/lumi-hero-headphones.webp'),
-      skinTag: 'Lumi de Fones 🎧',
-      skinTitle: 'Lumi Padrão com Fones de Estudo',
+      skinTitle: 'Lumi de fones',
     },
   },
   {
     key: 'both',
-    label: 'Combo Óculos + Fones de Estudo',
-    buttonLabel: '👓+🎧 Combo Foco Total (Óculos + Fones)',
+    label: 'Óculos e fones',
     look: {
       imgPath: asset('/assets/lumi-hero-both.webp'),
-      skinTag: 'Foco Total 👓🎧',
-      skinTitle: 'Lumi Padrão no Foco Total (Óculos + Fones)',
+      skinTitle: 'Lumi de óculos e fones',
     },
   },
 ]
@@ -112,24 +94,21 @@ export const ACCESSORY_POSE: BasePoseKey = 'hero'
 export const basePoses: BasePose[] = [
   {
     key: 'hero',
+    label: 'Padrão',
     imgPath: asset('/assets/lumi-hero.webp'),
-    skinTag: 'Lumi Aprovada 🎓',
-    skinTitle: 'Lumi Concurseira Aprovada (Capelo & Diploma)',
-    buttonLabel: '🎓 Lumi Padrão (Capelo Preto & Canudo de Formatura)',
+    skinTitle: 'Lumi aprovada',
   },
   {
     key: 'coach',
+    label: 'Mentora',
     imgPath: asset('/assets/lumi-coach.webp'),
-    skinTag: 'Mentora c/ Diploma',
-    skinTitle: 'Lumi Mentora de Banca (Capelo & Diploma)',
-    buttonLabel: '📜 Lumi Mentora de Banca (Capelo & Diploma)',
+    skinTitle: 'Lumi mentora',
   },
   {
     key: 'celebrate',
+    label: 'Comemorando',
     imgPath: asset('/assets/lumi-celebrate.webp'),
-    skinTag: 'Nomeação 🎓',
-    skinTitle: 'Lumi Comemorando Aprovação c/ Diploma',
-    buttonLabel: '🎉 Lumi Comemorando a Posse (Capelo & Diploma)',
+    skinTitle: 'Lumi comemorando a posse',
   },
 ]
 
@@ -138,51 +117,27 @@ export const epicCostumes: EpicCostume[] = [
     id: 'dino',
     imgPath: asset('/assets/lumi-dino.webp'),
     imgAlt: 'Lumi Pijama de Dinossauro 3D',
-    skinTag: '🦖 Lumi Dino 3D',
-    skinTitle: 'Fantasia Épica: Pijama de Dinossauro 🦖',
-    cardTitle: '🦖 Pijama de Dinossauro',
-    cardDesc:
-      'Skin realista, fofa e detalhada com capuz de escamas, dentinhos de pelúcia e cauda texturizada.',
-    tierBadge: '⚡ RECOMPENSA XP',
-    tierClass: 'xp-tier',
-    unlockReq: '🔓 Desbloqueável por XP (500 XP)',
-    equipLabel: '🦖 Equipar Pijama de Dinossauro',
-    pushMsg:
-      '🦖 Pijama de Dinossauro equipado na Lumi 3D! Capuz de escamas e cauda texturizada prontos para o estudo!',
+    skinTitle: 'Lumi de pijama de dinossauro',
+    cardTitle: 'Pijama de dinossauro',
+    unlockReq: 'Custa 500 XP, pagos uma vez.',
     unlock: { type: 'xp', cost: 500 },
   },
   {
     id: 'judge',
     imgPath: asset('/assets/lumi-judge.webp'),
     imgAlt: 'Lumi Toga de Juiz Magistrado 3D',
-    skinTag: '⚖️ Lumi Magistrada',
-    skinTitle: 'Fantasia Épica: Toga de Juiz / Magistrado ⚖️',
-    cardTitle: '⚖️ Toga de Juiz / Magistrado',
-    cardDesc:
-      'Vestimenta solene com jabô branco, bordado dourado e martelo. É o uniforme dos concursos de Tribunais.',
-    tierBadge: '⚖️ TRIBUNAIS',
-    tierClass: 'league-tier',
-    unlockReq: '⚖️ Uniforme de Tribunais',
-    equipLabel: '⚖️ Equipar Toga de Magistrado',
-    pushMsg:
-      '⚖️ Toga Solene de Juiz / Magistrado equipada na Lumi 3D! Autoridade máxima nas carreiras jurídicas!',
+    skinTitle: 'Lumi de toga',
+    cardTitle: 'Toga',
+    unlockReq: 'Uniforme dos concursos de Tribunais.',
     unlock: { type: 'contest', areaId: 'tribunais' },
   },
   {
     id: 'auditor',
     imgPath: asset('/assets/lumi-auditor.webp'),
     imgAlt: 'Lumi com colete tático',
-    skinTag: '🚓 Lumi Agente',
-    skinTitle: 'Fantasia Épica: Colete Tático 🚓',
-    cardTitle: '🚓 Colete Tático',
-    cardDesc:
-      'Colete tático com insígnia dourada e tablet de investigação. É o uniforme das Carreiras Policiais.',
-    tierBadge: '🚓 POLICIAIS',
-    tierClass: 'league-tier',
-    unlockReq: '🚓 Uniforme das Carreiras Policiais',
-    equipLabel: '🚓 Equipar Colete Tático',
-    pushMsg:
-      '🚓 Colete Tático equipado na Lumi 3D! Pronta para as Carreiras Policiais!',
+    skinTitle: 'Lumi de colete tático',
+    cardTitle: 'Colete tático',
+    unlockReq: 'Uniforme das carreiras policiais.',
     unlock: { type: 'contest', areaId: 'policiais' },
   },
 ]

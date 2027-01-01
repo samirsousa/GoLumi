@@ -5,7 +5,6 @@ import {
   accessoryOptions,
   basePoses,
   epicCostumes,
-  furOptions,
   type AccessoryKey,
   type BasePoseKey,
   type EpicId,
@@ -84,10 +83,7 @@ export function useLumiLook() {
 
   return {
     imgPath: skin.imgPath,
-    skinTag: skin.skinTag,
     skinTitle: skin.skinTitle,
     furClass: `fur-${furKey}`,
-    furLabel: furOptions.find((f) => f.key === furKey)?.label ?? '',
-    accessoryLabel: accessory?.label ?? '',
   }
 }

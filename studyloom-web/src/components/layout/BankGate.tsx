@@ -29,7 +29,7 @@ export default function BankGate({ children }: { children: ReactNode }) {
           </button>
         </>
       ) : (
-        <p style={{ color: 'var(--text-secondary)', fontWeight: 700 }}>Carregando...</p>
+        <p style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Carregando...</p>
       )}
     </section>
   )

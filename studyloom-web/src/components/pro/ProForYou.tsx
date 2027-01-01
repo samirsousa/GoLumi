@@ -23,7 +23,7 @@ export default function ProForYou() {
   return (
     <>
       <div className="section-block-title">
-        <span>🎯 Para o seu concurso: {career.label}</span>
+        <span>Para o seu concurso: {career.label}</span>
       </div>
       <div className="diagnosis-card">
         {weakest && (

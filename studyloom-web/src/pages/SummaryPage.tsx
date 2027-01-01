@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Icon from '../components/ui/Icon'
 import { careerById, careerQuestions } from '../data/careers'
 import { topicById, type Question } from '../data/questions'
 import { useGameStore } from '../store/useGameStore'
@@ -9,9 +11,15 @@ export default function SummaryPage() {
   const isPro = useGameStore((s) => s.isPro)
   const stats = useGameStore((s) => s.questionStats)
   const career = careerById(useGameStore((s) => s.careerId))
+  const [onlyMissed, setOnlyMissed] = useState(false)
+
   const all = careerQuestions(career)
+  const missed = (q: Question) => !!stats[q.id] && stats[q.id].correct < stats[q.id].seen
   const visible = isPro ? all : all.filter((q) => stats[q.id])
-  const missed = visible.filter((q) => stats[q.id] && stats[q.id].correct < stats[q.id].seen).length
+  const missedCount = visible.filter(missed).length
+  // Sem nenhum erro na lista, o filtro deixa de valer
+  const filtered = onlyMissed && missedCount > 0
+  const shown = filtered ? visible.filter(missed) : visible
 
   // Abre todas as matérias antes de imprimir, porque o que está recolhido não sai no papel
   function printAll() {
@@ -25,59 +33,86 @@ export default function SummaryPage() {
     <section className="app-screen active" id="screen-summary" aria-label="Resumo de véspera">
       <div className="screen-title-row">
         <div>
-          <h1 className="screen-heading">📖 Resumo de Véspera</h1>
+          <h1 className="screen-heading">Resumo de véspera</h1>
           <p className="screen-sub">
-            {career.label} • {visible.length} de {all.length} pontos
-            {missed > 0 && ` • ⚠️ marca os ${missed} que você já errou`}
+            {career.label}: {visible.length.toLocaleString('pt-BR')} de {all.length.toLocaleString('pt-BR')} pontos para reler
+            antes da prova.
           </p>
         </div>
       </div>
 
-      {!isPro && (
-        <div className="diagnosis-card no-print">
-          <p className="exam-text">
-            Aqui aparecem os pontos das questões que você já respondeu. No Pro, o resumo traz a trilha inteira.
-          </p>
-          <button type="button" className="primary-3d-btn gold" onClick={() => navigate('/pro')}>
-            💎 Ver o resumo completo
+      {visible.length > 0 && (
+        <div className="summary-tools no-print">
+          <div role="group" aria-label="O que mostrar">
+            <button type="button" className={`swatch-btn${filtered ? '' : ' active'}`} aria-pressed={!filtered} onClick={() => setOnlyMissed(false)}>
+              Tudo
+            </button>
+            <button
+              type="button"
+              className={`swatch-btn${filtered ? ' active' : ''}`}
+              aria-pressed={filtered}
+              disabled={missedCount === 0}
+              onClick={() => setOnlyMissed(true)}
+            >
+              Só o que errei ({missedCount})
+            </button>
+          </div>
+          <button type="button" className="quiet-btn" onClick={printAll}>
+            <Icon name="print" /> Imprimir ou salvar em PDF
           </button>
         </div>
-      )}
-      {visible.length > 0 && (
-        <button type="button" className="report-link no-print" onClick={printAll}>
-          🖨️ Imprimir ou salvar em PDF
-        </button>
       )}
 
       {career.topics.map((topicId) => {
         const groups = new Map<string, Question[]>()
-        for (const q of visible) {
+        for (const q of shown) {
           if (q.topicId === topicId) groups.set(q.assunto, [...(groups.get(q.assunto) ?? []), q])
         }
         if (groups.size === 0) return null
-        const topic = topicById(topicId)
+        const count = [...groups.values()].reduce((n, list) => n + list.length, 0)
         return (
           <details key={topicId} className="summary-topic">
             <summary>
-              {topic.icon} {topic.subject}
+              {topicById(topicId).subject}
+              <small>
+                {count} {count === 1 ? 'ponto' : 'pontos'}
+              </small>
             </summary>
             {[...groups].map(([assunto, list]) => (
-              <div key={assunto}>
-                <h3>{assunto}</h3>
+              <section key={assunto}>
+                <h2>{assunto}</h2>
                 <ul>
                   {list.map((q) => (
-                    <li key={q.id}>
-                      {stats[q.id] && stats[q.id].correct < stats[q.id].seen && '⚠️ '}
-                      <strong>{q.tip}</strong> {q.explanation}
-                      {q.source && <span className="summary-source"> {q.source}</span>}
+                    <li key={q.id} className={missed(q) ? 'missed' : undefined}>
+                      <strong>{q.tip}</strong>
+                      <p>{q.explanation}</p>
+                      <small>
+                        {missed(q) && <span className="review-mark wrong">Você errou. </span>}
+                        {q.source}
+                      </small>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             ))}
           </details>
         )
       })}
+
+      {!isPro && (
+        <section className="panel no-print">
+          <h2>{visible.length > 0 ? 'O resumo cresce com o seu estudo' : 'O resumo começa vazio'}</h2>
+          <p>Aqui entram os pontos das questões que você já respondeu. No Pro, ele traz a trilha inteira.</p>
+          <div className="btn-row">
+            <button type="button" className="primary-3d-btn" onClick={() => navigate('/quiz')}>
+              Resolver questões
+            </button>
+            <button type="button" className="primary-3d-btn gold" onClick={() => navigate('/pro')}>
+              Ver o resumo completo
+            </button>
+          </div>
+        </section>
+      )}
     </section>
   )
 }

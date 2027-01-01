@@ -15,8 +15,8 @@ interface Particle {
   mode: ParticleMode
 }
 
-const COLORS = ['#FF5722', '#10B981', '#0D9488', '#FBBF24', '#FF4B4B', '#34D399']
-const EMOJI: Partial<Record<ParticleMode, string>> = { flames: '🔥', hearts: '❤️' }
+// Laranja da marca, azul da caneta, verde e dourado
+const COLORS = ['#FF5722', '#FF8A5C', '#5B7BE8', '#9DB8FF', '#17A673', '#F2B134']
 // Teto de partículas na tela, para não pesar em celulares mais simples
 const MAX_PARTICLES = 220
 
@@ -59,10 +59,18 @@ export default function ParticlesCanvas() {
         ctx!.globalAlpha = Math.max(0, p.alpha)
         ctx!.translate(p.x, p.y)
         ctx!.rotate(p.rotation)
-        const emoji = EMOJI[p.mode]
-        if (emoji) {
-          ctx!.font = `${Math.round(p.size)}px sans-serif`
-          ctx!.fillText(emoji, -p.size / 2, p.size / 2)
+        if (rising) {
+          // Bolinha do cartão-resposta: metade preenchida, metade só contorno
+          ctx!.beginPath()
+          ctx!.arc(0, 0, p.size / 2, 0, Math.PI * 2)
+          if (p.vr > 0) {
+            ctx!.fillStyle = p.color
+            ctx!.fill()
+          } else {
+            ctx!.strokeStyle = p.color
+            ctx!.lineWidth = 2.5
+            ctx!.stroke()
+          }
         } else {
           ctx!.fillStyle = p.color
           ctx!.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65)

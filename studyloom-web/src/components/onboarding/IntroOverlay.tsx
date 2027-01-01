@@ -9,6 +9,7 @@ import { useIntroStore } from '../../store/useIntroStore'
 import { useLumiPush } from '../../store/useLumiPush'
 import LegalLinks from '../layout/LegalLinks'
 import LumiSplashFace from './LumiSplashFace'
+import Brand from '../ui/Brand'
 import { asset } from '../../utils/asset'
 
 const SPLASH_MS = 1800
@@ -21,17 +22,15 @@ type Step = 0 | 1 | 2 | 3
 
 const stepProgress: Record<Step, { pct: number; label: string }> = {
   0: { pct: 20, label: 'Boas-vindas' },
-  1: { pct: 50, label: 'Etapa 1 / 2 • Concurso' },
-  2: { pct: 80, label: 'Etapa 2 / 2 • Meta Diária' },
-  3: { pct: 100, label: 'Trilha Pronta! 🎉' },
+  1: { pct: 50, label: '1 de 2: concurso' },
+  2: { pct: 80, label: '2 de 2: meta diária' },
+  3: { pct: 100, label: 'Trilha pronta' },
 }
 
-// Aparece até o onboarding ser concluído ou pulado, e de novo pelo botão "Rever abertura"
+// Abre pelo botão da apresentação e, depois, por "Rever abertura"
 export default function IntroOverlay() {
-  const completed = useGameStore((s) => s.onboardingCompleted)
-  const replayOpen = useIntroStore((s) => s.replayOpen)
-  if (completed && !replayOpen) return null
-  return <IntroFlow />
+  const open = useIntroStore((s) => s.replayOpen)
+  return open ? <IntroFlow /> : null
 }
 
 function IntroFlow() {
@@ -40,9 +39,9 @@ function IntroFlow() {
   const closeReplay = useIntroStore((s) => s.close)
   const showPush = useLumiPush((s) => s.show)
 
-  const [splashOut, setSplashOut] = useState(false)
+  const [splashOut, setSplashOut] = useState(!game.onboardingCompleted)
   const [closing, setClosing] = useState(false)
-  const [step, setStep] = useState<Step>(0)
+  const [step, setStep] = useState<Step>(game.onboardingCompleted ? 0 : 1)
   // Ao rever a abertura, as escolhas atuais já vêm marcadas
   const [careerId, setCareerId] = useState<CareerId | null>(
     game.onboardingCompleted ? careerById(game.careerId).id : null,
@@ -110,7 +109,7 @@ function IntroFlow() {
       // A Lumi veste o uniforme do concurso escolhido
       wearOutfit(career)
       showPush(
-        `🔥 Bem-vindo(a), ${userName}! Sua Trilha para "${career.label}" está pronta. Conclua uma bateria hoje para manter a ofensiva acesa.`,
+        `Sua trilha para ${career.label} está pronta, ${userName}. Comece pela primeira etapa.`,
       )
     })
   }
@@ -143,17 +142,14 @@ function IntroFlow() {
       <div className="onboarding-wizard-shell">
         <header className="onb-top-bar">
           <div className="sidebar-brand" style={{ padding: 0 }}>
-            <div className="brand-icon-3d">G</div>
-            <div className="brand-wordmark">
-              Go<span>Lumi</span>
-            </div>
+            <Brand />
           </div>
 
           <div className="onb-progress-wrap">
             <div className="onb-progress-track">
               <div className="onb-progress-fill" style={{ width: `${progress.pct}%` }} />
             </div>
-            <span style={{ fontSize: '0.78rem', fontWeight: 900, color: 'var(--orange-400)' }}>
+            <span style={{ fontSize: '0.83rem', fontWeight: 800, color: 'var(--orange-400)' }}>
               {progress.label}
             </span>
           </div>
@@ -161,14 +157,14 @@ function IntroFlow() {
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               type="button"
-              className="sidebar-util-btn"
+              className="sidebar-util-btn onb-theme"
               style={{ width: 'auto' }}
               onClick={game.toggleTheme}
             >
-              {game.theme === 'dark' ? '☀️ Tema' : '🌙 Tema'}
+              {game.theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
             </button>
             <button type="button" className="sidebar-util-btn" style={{ width: 'auto' }} onClick={skip}>
-              Pular ➔
+              Pular 
             </button>
           </div>
         </header>
@@ -184,18 +180,14 @@ function IntroFlow() {
             </div>
             <div className="onb-copy-col">
               <div className="onb-speech-bubble">
-                🦊 <strong>Lumi:</strong> "Rumo à aprovação no GoLumi! 👍 Eu sou a Lumi e vou
-                transformar o seu edital em baterias rápidas de questões com cronômetro e gabarito
-                comentado!"
+                Eu sou a Lumi. Vou transformar o seu edital em etapas curtas, com o comentário de cada questão.
               </div>
               <h1 className="onb-title">Domine o edital resolvendo questões todos os dias.</h1>
               <p className="onb-subtitle">
-                Polícia Federal, Tribunais, Fiscal ou INSS: responda 2 perguntas e a Lumi monta a sua
-                Trilha do Edital!
+                Responda 2 perguntas e a Lumi monta a sua trilha.
               </p>
               <button type="button" className="btn-vamos-iniciar" onClick={() => setStep(1)}>
-                <span>Vamos Iniciar</span>
-                <span>➔</span>
+                <span>Começar</span>
               </button>
             </div>
           </section>
@@ -212,10 +204,9 @@ function IntroFlow() {
             </div>
             <div className="onb-copy-col">
               <div className="onb-speech-bubble">
-                🦊 <strong>Pergunta 1 de 2:</strong>{' '}
-                {areaId ? '"E qual concurso dessa área?"' : '"Para qual área você vai estudar?"'}
+                {areaId ? 'E qual concurso dessa área?' : 'Para qual área você vai estudar?'}
               </div>
-              <h2 className="onb-title">{areaId ? 'Escolha o seu Concurso' : 'Escolha a sua Área'}</h2>
+              <h2 className="onb-title">{areaId ? 'Escolha o seu concurso' : 'Escolha a sua área'}</h2>
               {areaId ? (
                 <>
                   <div className="onb-options-grid">
@@ -226,7 +217,6 @@ function IntroFlow() {
                         className={`onb-choice-card${careerId === c.id ? ' selected' : ''}`}
                         onClick={() => chooseCareer(c.id)}
                       >
-                        <span className="onb-choice-icon">{c.icon}</span>
                         <div>
                           <div className="onb-choice-title">{c.title}</div>
                           <div className="onb-choice-desc">{c.status}</div>
@@ -253,7 +243,7 @@ function IntroFlow() {
                       <img src={a.outfitImg} alt="" className="onb-choice-skin" />
                       <div>
                         <div className="onb-choice-title">
-                          {a.icon} {a.title}
+                          {a.title}
                         </div>
                         <div className="onb-choice-desc">{a.desc}</div>
                       </div>
@@ -276,8 +266,7 @@ function IntroFlow() {
             </div>
             <div className="onb-copy-col">
               <div className="onb-speech-bubble">
-                🦊 <strong>Pergunta 2 de 2:</strong> "Excelente escolha! Quanto XP você quer
-                conquistar por dia resolvendo questões?"
+                Boa escolha. Quanto XP você quer fazer por dia?
               </div>
               <h2 className="onb-title">Sua meta diária de estudo</h2>
               <div className="onb-options-grid">
@@ -288,7 +277,6 @@ function IntroFlow() {
                     className={`onb-choice-card${goalXp === g.xp ? ' selected' : ''}`}
                     onClick={() => chooseGoal(g.xp)}
                   >
-                    <span className="onb-choice-icon">{g.icon}</span>
                     <div>
                       <div className="onb-choice-title">{g.title}</div>
                       <div className="onb-choice-desc">{g.desc}</div>
@@ -311,17 +299,16 @@ function IntroFlow() {
             </div>
             <form className="onb-copy-col" onSubmit={finish}>
               <div className="onb-speech-bubble">
-                🎉 <strong>Sua Trilha no GoLumi está pronta!</strong> Diga como a Lumi deve te chamar
-                e conclua a primeira bateria para manter sua <strong>ofensiva (🔥)</strong> acesa!
+                Sua trilha está pronta. Falta só saber como te chamar.
               </div>
               <h2 className="onb-title">Como a Lumi deve te chamar?</h2>
               <div className="conversion-summary-badges">
                 {career && (
                   <span className="conv-pill">
-                    {career.icon} Concurso: {career.label}
+                    Concurso: {career.label}
                   </span>
                 )}
-                {goal && <span className="conv-pill">🔥 Meta: {goal.xp} XP/dia</span>}
+                {goal && <span className="conv-pill">Meta: {goal.xp} XP/dia</span>}
               </div>
               <input
                 type="text"
@@ -334,7 +321,7 @@ function IntroFlow() {
                 autoFocus
               />
               <button type="submit" className="btn-vamos-iniciar">
-                <span>🔥 Começar minha Trilha</span>
+                Começar minha trilha
               </button>
             </form>
           </section>
@@ -343,12 +330,11 @@ function IntroFlow() {
         <footer
           style={{
             textAlign: 'center',
-            fontSize: '0.78rem',
+            fontSize: '0.83rem',
             color: 'var(--text-muted)',
-            fontWeight: 700,
+            fontWeight: 600,
           }}
         >
-          GoLumi • Plataforma Web Responsiva para Concursos Públicos • Guiada pela Mentora 3D Lumi
           <LegalLinks newTab />
         </footer>
       </div>

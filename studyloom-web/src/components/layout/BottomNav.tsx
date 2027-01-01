@@ -1,4 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
+import Icon from '../ui/Icon'
 import { bottomItems } from './navItems'
 
 export default function BottomNav() {
@@ -6,15 +7,16 @@ export default function BottomNav() {
   const navigate = useNavigate()
 
   return (
-    <nav className="bottom-nav" aria-label="Navegação Inferior Mobile GoLumi">
+    <nav className="bottom-nav" aria-label="Menu principal">
       {bottomItems.map((item) => (
         <button
           key={item.to}
           type="button"
           className={`nav-tab${item.matches.includes(pathname) ? ' active' : ''}`}
+          aria-current={item.matches.includes(pathname) ? 'page' : undefined}
           onClick={() => navigate(item.to)}
         >
-          <span className="nav-icon">{item.icon}</span>
+          <Icon name={item.icon} size={22} />
           <span>{item.label}</span>
         </button>
       ))}

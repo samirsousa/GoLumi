@@ -1,31 +1,25 @@
-import { useNavigate } from 'react-router-dom'
 import EpicCostumeCard from '../components/lumi/EpicCostumeCard'
 import LumiAvatar from '../components/lumi/LumiAvatar'
-import {
-  epicCostumes,
-  MAX_STREAK_FREEZES,
-  STREAK_FREEZE_COST,
-} from '../data/wardrobe'
+import Wardrobe from '../components/lumi/Wardrobe'
+import { epicCostumes, MAX_STREAK_FREEZES, STREAK_FREEZE_COST } from '../data/wardrobe'
 import { useGameStore } from '../store/useGameStore'
 import { useLumiLook } from '../store/useLumiStore'
 import { useLumiPush } from '../store/useLumiPush'
 import { useFeedback } from '../hooks/useFeedback'
 
 export default function ShopPage() {
-  const navigate = useNavigate()
   const { totalXp, streakFreezes, buyStreakFreeze } = useGameStore()
   const look = useLumiLook()
   const showPush = useLumiPush((s) => s.show)
   const fx = useFeedback()
+  const full = streakFreezes >= MAX_STREAK_FREEZES
 
   function buyFreeze() {
-    if (streakFreezes >= MAX_STREAK_FREEZES) {
-      showPush('🧊 Você já tem um Congelamento de Ofensiva ativo. Ele protege 1 dia sem estudo.')
-    } else if (buyStreakFreeze()) {
+    if (buyStreakFreeze()) {
       fx('freeze')
-      showPush('🧊 Congelamento de Ofensiva equipado! Seu Streak de estudos está blindado.')
+      showPush('Congelamento ativo. Ele protege sua ofensiva por 1 dia sem estudo.')
     } else {
-      showPush(`⚡ Faltam ${STREAK_FREEZE_COST - totalXp} XP para o Congelamento de Ofensiva.`)
+      showPush(`Faltam ${STREAK_FREEZE_COST - totalXp} XP para o congelamento.`)
     }
   }
 
@@ -33,69 +27,34 @@ export default function ShopPage() {
     <section className="app-screen active" id="screen-shop" aria-label="Loja da Lumi">
       <div className="screen-title-row">
         <div>
-          <h1 className="screen-heading">🦊 Loja &amp; Guarda-Roupas da Lumi</h1>
-          <p className="screen-sub">
-            Personalize seu avatar padrão Lumi 3D com estilos gratuitos, fantasias épicas e power-ups
-          </p>
-        </div>
-        <button type="button" className="high-five-btn" onClick={() => navigate('/perfil')}>
-          🎒 Abrir Guarda-Roupas no Perfil
-        </button>
-      </div>
-
-      <div className="shop-lumi-showcase">
-        <div className="lumi-avatar-stage-3d" id="shop-avatar-stage">
-          <LumiAvatar alt="Lumi 3D na Loja" />
-          <div className="lumi-avatar-tag">{look.skinTag}</div>
-        </div>
-        <div style={{ flex: 1 }}>
-          <div
-            style={{
-              fontSize: '0.74rem',
-              fontWeight: 900,
-              color: 'var(--orange-400)',
-              textTransform: 'uppercase',
-            }}
-          >
-            ✨ Avatar Oficial Equipado em Todo o App
-          </div>
-          <div style={{ fontSize: '1.1rem', fontWeight: 900, marginTop: 4 }}>{look.skinTitle}</div>
-          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4 }}>
-            Pelagem: {look.furLabel}
-            {` • Acessório: ${look.accessoryLabel}`}
-          </div>
+          <h1 className="screen-heading">Loja da Lumi</h1>
+          <p className="screen-sub">Você tem {totalXp.toLocaleString('pt-BR')} XP. Gastar aqui não muda a sua semana.</p>
         </div>
       </div>
 
-      <div className="section-block-title">
-        <span>👑 Fantasias Épicas da Lumi 3D (XP &amp; Concursos)</span>
-        <span style={{ color: 'var(--orange-400)' }}> Coleção Especial</span>
+      <div className="shop-top">
+        <figure className="shop-lumi">
+          <LumiAvatar alt="Lumi com o visual atual" />
+          <figcaption>{look.skinTitle}</figcaption>
+        </figure>
+        <Wardrobe />
       </div>
 
+      <h2 className="section-block-title">Fantasias</h2>
       <div className="epic-costumes-grid">
         {epicCostumes.map((costume) => (
-          <EpicCostumeCard key={costume.id} costume={costume} idPrefix="shop" />
+          <EpicCostumeCard key={costume.id} costume={costume} />
         ))}
       </div>
 
-      <div className="section-block-title">
-        <span>⚡ Power-Ups de Estudo</span>
-      </div>
-
+      <h2 className="section-block-title">Ajuda nos estudos</h2>
       <div className="shop-item-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div className="shop-item-icon">🧊</div>
-          <div>
-            <div style={{ fontWeight: 900, fontSize: '0.92rem' }}>
-              Congelamento de Ofensiva (Streak Freeze)
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              Protege sua ofensiva caso você imprevistamente perca 1 dia
-            </div>
-          </div>
+        <div>
+          <strong>Congelamento de ofensiva</strong>
+          <p className="diagnosis-detail">Mantém os seus dias seguidos se você ficar 1 dia sem estudar.</p>
         </div>
-        <button type="button" className="shop-buy-btn" onClick={buyFreeze}>
-          {streakFreezes >= MAX_STREAK_FREEZES ? '🧊 Ativo' : `⚡ ${STREAK_FREEZE_COST} XP`}
+        <button type="button" className="shop-buy-btn" disabled={full} onClick={buyFreeze}>
+          {full ? 'Ativo' : `Comprar por ${STREAK_FREEZE_COST} XP`}
         </button>
       </div>
     </section>

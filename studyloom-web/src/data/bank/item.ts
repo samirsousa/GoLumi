@@ -18,8 +18,8 @@ export function itemsOf(topicId: TopicId) {
     timeLimit: 55,
     question: `Julgue o item: ${statement}`,
     options: [
-      { key: 'C', text: 'CERTO' },
-      { key: 'E', text: 'ERRADO' },
+      { key: 'C', text: 'Certo' },
+      { key: 'E', text: 'Errado' },
     ],
     answer,
     explanation,

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type ParticleMode = 'confetti' | 'flames' | 'hearts'
+export type ParticleMode = 'confetti' | 'bubbles'
 
 interface ParticlesState {
   // Registrada pelo ParticlesCanvas montado no AppShell. Sem canvas, não faz nada.

@@ -2,11 +2,8 @@ import { useNavigate } from 'react-router-dom'
 import { careerById } from '../../data/careers'
 import { topicById } from '../../data/questions'
 import { useGameStore } from '../../store/useGameStore'
+import ScoreBar from '../ui/ScoreBar'
 import { failures, hasPenalty, hitsOf, scoreOf, weightOf, type MockResult } from '../../utils/exam'
-
-function pct(value: number, total: number) {
-  return `${Math.max(0, Math.min(100, (value / total) * 100))}%`
-}
 
 // Leitura do simulado: eliminação por bloco, custo dos erros e onde há mais pontos a ganhar
 export default function ExamReport({ result }: { result: MockResult }) {
@@ -44,31 +41,20 @@ export default function ExamReport({ result }: { result: MockResult }) {
             )}
           </div>
 
-          <h3>📏 Nota por bloco</h3>
+          <h3>Nota por bloco</h3>
           {result.blocks
             .map((b) => ({ ...b, value: byHits ? hitsOf(career, result, b.label) : b.score }))
             .map((b) => (
-            <div key={b.label}>
-              <div className="diagnosis-row-top">
-                <span>
-                  {b.min > 0 && (b.value >= b.min ? '✅ ' : '❌ ')}
-                  {b.label}
-                </span>
-                <span>
-                  {b.score} de {b.total}
-                </span>
-              </div>
-              <div className="ach-progress-track exam-track">
-                <div className="ach-progress-fill" style={{ width: pct(b.value, b.total) }} />
-                {b.min > 0 && <span className="exam-min" style={{ left: pct(b.min, b.total) }} />}
-              </div>
-              {b.min > 0 && (
-                <div className="diagnosis-detail">
-                  {byHits ? `Mínimo do edital: ${b.min} acertos. Você fez ${b.value}.` : `Mínimo do edital: ${b.min}`}
-                </div>
-              )}
-            </div>
-          ))}
+              <ScoreBar
+                key={b.label}
+                label={b.label}
+                value={b.value}
+                total={b.total}
+                min={b.min}
+                text={`${b.score} de ${b.total}`}
+                detail={byHits ? `Mínimo do edital: ${b.min} acertos. Você fez ${b.value}.` : undefined}
+              />
+            ))}
           <div className="diagnosis-detail">
             Conjunto da prova: nota {result.score} de {result.total}
             {!byHits && `, com mínimo de ${career.fullExam.minTotal}`}
@@ -84,14 +70,14 @@ export default function ExamReport({ result }: { result: MockResult }) {
         </p>
       )}
 
-      <h3>🎯 Onde há mais pontos a ganhar</h3>
+      <h3>Onde há mais pontos a ganhar</h3>
       {topics
         .filter((t) => t.score < t.max)
         .map((t, i) => (
           <div key={t.topicId} className="exam-topic">
             <div>
               <strong>
-                {topicById(t.topicId).icon} {topicById(t.topicId).subject}
+                {topicById(t.topicId).subject}
               </strong>
               <div className="diagnosis-detail">
                 {t.correct} certas, {t.wrong} erradas, {t.total - t.correct - t.wrong} em branco. Nota {t.score} de{' '}

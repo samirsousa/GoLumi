@@ -1,26 +1,38 @@
 import { useNavigate } from 'react-router-dom'
 import { careerById } from '../../data/careers'
-import { topicById } from '../../data/questions'
 import { useGameStore } from '../../store/useGameStore'
 import { diagnoseSubjects, diagnoseTopics } from '../../utils/diagnosis'
 
-function Row({ label, detail, percent }: { label: string; detail: string; percent: number | null }) {
+function Row({ label, seen, percent }: { label: string; seen: number; percent: number | null }) {
   return (
-    <div>
-      <div className="diagnosis-row-top">
-        <span>{label}</span>
-        <span>{percent === null ? '—' : `${percent}%`}</span>
-      </div>
-      <div className="ach-progress-track">
-        <div className="ach-progress-fill" style={{ width: `${percent ?? 0}%` }} />
-      </div>
-      <div className="diagnosis-detail">{detail}</div>
-    </div>
+    <tr>
+      <th scope="row">{label}</th>
+      <td className="perf-bar">
+        <span className="score-track">
+          <span className="score-fill" style={{ width: `${percent ?? 0}%` }} />
+        </span>
+      </td>
+      <td>{percent === null ? '–' : `${percent}%`}</td>
+      <td>{seen}</td>
+    </tr>
   )
 }
 
-function answers(count: number) {
-  return count === 1 ? '1 resposta' : `${count} respostas`
+function Table({ caption, children }: { caption: string; children: React.ReactNode }) {
+  return (
+    <table className="perf">
+      <caption className="visually-hidden">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{caption}</th>
+          <th aria-hidden="true" />
+          <th scope="col">Acerto</th>
+          <th scope="col">Respostas</th>
+        </tr>
+      </thead>
+      <tbody>{children}</tbody>
+    </table>
+  )
 }
 
 // Matérias para todos. O detalhe por assunto e o treino de reforço são do Pro.
@@ -30,53 +42,41 @@ export default function DiagnosisCard() {
   const stats = useGameStore((s) => s.questionStats)
   const career = careerById(useGameStore((s) => s.careerId))
   const subjects = diagnoseSubjects(career, stats)
-  const hasWeak = subjects.some((s) => s.percent < 100)
+  // Da matéria mais fraca para a mais forte. As sem resposta ficam no fim.
+  const topics = diagnoseTopics(career, stats).sort((a, b) => (a.percent ?? 101) - (b.percent ?? 101))
 
   return (
-    <>
-      <div className="section-block-title">
-        <span>📊 Diagnóstico de Desempenho</span>
-      </div>
-      <div className="diagnosis-card">
-        {diagnoseTopics(career, stats).map(({ topic, seen, percent }) => (
-          <Row
-            key={topic.id}
-            label={`${topic.icon} ${topic.subject}`}
-            detail={seen > 0 ? answers(seen) : 'Ainda sem respostas'}
-            percent={percent}
-          />
+    <section className="panel">
+      <h2>Desempenho por matéria</h2>
+      <Table caption="Matéria">
+        {topics.map(({ topic, seen, percent }) => (
+          <Row key={topic.id} label={topic.caption} seen={seen} percent={percent} />
         ))}
-      </div>
+      </Table>
 
       {isPro ? (
         <>
-          <div className="section-block-title">
-            <span>🎯 Por Assunto, do Mais Fraco ao Mais Forte</span>
-          </div>
-          <div className="diagnosis-card">
-            {subjects.length === 0 && (
-              <p className="diagnosis-detail">Resolva uma bateria para ver o diagnóstico por assunto.</p>
-            )}
-            {subjects.map((s) => (
-              <Row
-                key={`${s.topicId}-${s.assunto}`}
-                label={`${topicById(s.topicId).icon} ${s.assunto}`}
-                detail={answers(s.seen)}
-                percent={s.percent}
-              />
-            ))}
-            {hasWeak && (
-              <button type="button" className="primary-3d-btn" onClick={() => navigate('/quiz?modo=reforco')}>
-                Treinar meus pontos fracos
-              </button>
-            )}
-          </div>
+          <h2>Por assunto, do mais fraco ao mais forte</h2>
+          {subjects.length === 0 ? (
+            <p>Resolva uma bateria para ver os assuntos.</p>
+          ) : (
+            <Table caption="Assunto">
+              {subjects.map((s) => (
+                <Row key={`${s.topicId}-${s.assunto}`} label={s.assunto} seen={s.seen} percent={s.percent} />
+              ))}
+            </Table>
+          )}
+          {subjects.some((s) => s.percent < 100) && (
+            <button type="button" className="primary-3d-btn" onClick={() => navigate('/quiz?modo=reforco')}>
+              Treinar meus pontos fracos
+            </button>
+          )}
         </>
       ) : (
         <button type="button" className="primary-3d-btn gold" onClick={() => navigate('/pro')}>
-          💎 Ver por assunto e treinar pontos fracos
+          Ver por assunto no Pro
         </button>
       )}
-    </>
+    </section>
   )
 }

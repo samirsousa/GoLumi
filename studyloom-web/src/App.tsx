@@ -1,9 +1,10 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
+import LandingPage from './pages/LandingPage'
 import TrailPage from './pages/TrailPage'
 
-// A Trilha é a tela inicial e vai no pacote principal. As demais carregam quando abertas.
+// A Trilha e a apresentação são as telas iniciais e vão no pacote principal. As demais carregam quando abertas.
 const PracticePage = lazy(() => import('./pages/PracticePage'))
 const LeaguesPage = lazy(() => import('./pages/LeaguesPage'))
 const SocialPage = lazy(() => import('./pages/SocialPage'))
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <Suspense fallback={null}>
       <Routes>
+        <Route path="conhecer" element={<LandingPage />} />
         <Route path="termos" element={<LegalPage kind="terms" />} />
         <Route path="privacidade" element={<LegalPage kind="privacy" />} />
         <Route element={<AppShell />}>

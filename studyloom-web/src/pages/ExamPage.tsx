@@ -48,14 +48,14 @@ export default function ExamPage() {
 
   let shortLabel = 'Começar simulado rápido'
   if (shortDraft) shortLabel = `Continuar (${answered(shortDraft)} respondidas)`
-  else if (!unlocked) shortLabel = `🔒 Faça a etapa 1 das ${career.topics.length} matérias`
+  else if (!unlocked) shortLabel = `Faça a etapa 1 das ${career.topics.length} matérias`
   else if (!shortReady) shortLabel = 'Feito hoje. Amanhã tem outro.'
 
   return (
     <section className="app-screen active" id="screen-exam" aria-label="Rumo à Prova">
       <div className="screen-title-row">
         <div>
-          <h1 className="screen-heading">📝 Rumo à Prova</h1>
+          <h1 className="screen-heading">Rumo à prova</h1>
           <p className="screen-sub">Simulados, treino e resumo para {career.label}</p>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function ExamPage() {
               </button>
             ) : (
               <button type="button" className="primary-3d-btn gold" onClick={() => navigate('/pro')}>
-                💎 Fazer outro e medir minha evolução
+                Fazer outro e medir minha evolução
               </button>
             )}
             {!isPro && fullReady && <p className="diagnosis-detail">O primeiro é grátis. No Pro, são ilimitados.</p>}
@@ -119,12 +119,12 @@ export default function ExamPage() {
       </div>
 
       <div className="diagnosis-card">
-        <h2 className="exam-card-title">🏛️ Provas oficiais</h2>
+        <h2 className="exam-card-title">Provas oficiais</h2>
         <p className="exam-text">
           {official.length} {official.length === 1 ? 'prova já aplicada' : 'provas já aplicadas'} para treinar. Resolva no
           caderno da banca, marque aqui e receba a nota pelo gabarito definitivo, com os pontos perdidos por matéria.
         </p>
-        <button type="button" className="primary-3d-btn" onClick={() => navigate('/provas')}>
+        <button type="button" className="primary-3d-btn emerald" onClick={() => navigate('/provas')}>
           {officialFree ? 'Corrigir uma prova grátis' : 'Ver provas oficiais'}
         </button>
       </div>
@@ -134,7 +134,7 @@ export default function ExamPage() {
         <p className="exam-text">{MOCK_SIZE} questões de todas as matérias da sua trilha.</p>
         <button
           type="button"
-          className="primary-3d-btn"
+          className="primary-3d-btn emerald"
           disabled={!shortDraft && !shortReady}
           onClick={() => navigate('/quiz?modo=simulado')}
         >
@@ -143,12 +143,12 @@ export default function ExamPage() {
       </div>
 
       <div className="section-block-title">
-        <span>📈 Minha evolução</span>
+        <span>Minha evolução</span>
       </div>
       <MockHistory />
 
       <div className="section-block-title">
-        <span>🎛️ Montar treino</span>
+        <span>Montar treino</span>
       </div>
       {isPro ? (
         <TrainingBuilder />
@@ -158,17 +158,17 @@ export default function ExamPage() {
             Escolha a matéria, o assunto e se quer questões novas ou as que você já errou, em treinos de até 30.
           </p>
           <button type="button" className="primary-3d-btn gold" onClick={() => navigate('/pro')}>
-            💎 Montar treino no Pro
+            Montar treino no Pro
           </button>
         </div>
       )}
 
       <div className="section-block-title">
-        <span>📖 Resumo de véspera</span>
+        <span>Resumo de véspera</span>
       </div>
       <div className="diagnosis-card">
         <p className="exam-text">Os macetes e a base legal da sua trilha, por assunto, para reler antes da prova.</p>
-        <button type="button" className="primary-3d-btn" onClick={() => navigate('/resumo')}>
+        <button type="button" className="primary-3d-btn emerald" onClick={() => navigate('/resumo')}>
           Abrir resumo
         </button>
       </div>

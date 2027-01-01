@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useCountdown } from '../../hooks/useCountdown'
 import { QUESTION_XP, topicById, type Question } from '../../data/questions'
 import ReportError from './ReportError'
+import Icon from '../ui/Icon'
 import { asset } from '../../utils/asset'
 
 export interface AnswerResult {
@@ -57,69 +58,37 @@ export default function QuestionCard({
     setResult({ correct, gainedXp, fast: gainedXp > QUESTION_XP })
   }
 
-  let pillText = '⚡ BÔNUS AGILIDADE 2X XP ATIVO!'
-  if (!xpAvailable) {
-    pillText = '🔁 REVISÃO: XP DE HOJE JÁ GANHO'
-  } else if (result?.fast) {
-    pillText = `⚡ BÔNUS 2X XP CONQUISTADO EM ${elapsed}s! (+${result.gainedXp} XP)`
-  } else if (secondsLeft === 0) {
-    pillText = '⏱️ TEMPO ESGOTADO (XP NORMAL)'
-  } else if (!bonusActive) {
-    pillText = '⏱️ BÔNUS 2X ENCERRADO (XP NORMAL)'
-  }
-
-  let lumiSrc = question.type === 'true_false' ? asset('/assets/lumi-coach.webp') : asset('/assets/lumi-hero.webp')
-  if (result) {
-    lumiSrc = result.correct ? asset('/assets/lumi-celebrate.webp') : asset('/assets/lumi-coach.webp')
-  }
+  let xpText = `Vale ${QUESTION_XP * 2} XP na primeira metade do tempo`
+  if (!xpAvailable) xpText = 'Esta questão já deu XP hoje'
+  else if (result?.fast) xpText = `Respondida em ${elapsed} s: XP em dobro`
+  else if (!bonusActive) xpText = `Vale ${QUESTION_XP} XP`
 
   let feedbackTitle = ''
   if (result) {
-    const answerText = question.type === 'true_false' ? (question.answer === 'C' ? 'CERTO' : 'ERRADO') : question.answer
-    if (!result.correct) feedbackTitle = `🦊 Gabarito: ${answerText}. Esta questão foi para o seu Caderno de Erros.`
-    else if (result.fast) feedbackTitle = `🔥 Gabarito: ${answerText}. Você acertou! (⚡ +${result.gainedXp} XP Bônus 2x!)`
-    else if (result.gainedXp > 0) feedbackTitle = `🔥 Gabarito: ${answerText}. Você acertou! (+${result.gainedXp} XP)`
-    else feedbackTitle = `🔥 Gabarito: ${answerText}. Você acertou!`
+    const answerText = question.type === 'true_false' ? (question.answer === 'C' ? 'certo' : 'errado') : question.answer
+    const xp = result.gainedXp > 0 ? ` +${result.gainedXp} XP` : ''
+    feedbackTitle = result.correct
+      ? `Você acertou. Gabarito: ${answerText}.${xp}`
+      : `Gabarito: ${answerText}. A questão foi para o Caderno de erros.`
   }
 
   return (
     <article className="story-quiz-card">
-      <div className="story-header-meta">
-        <span className={`story-pillar-badge ${topic.pillar}`}>
-          {topic.icon} Questão {index + 1}/{total} • {topic.subject}
+      <div className="quiz-meta">
+        <span>
+          Questão {index + 1} de {total}, {topic.subject}
         </span>
-        {xpAvailable && (
-          <span className="story-xp-pill">
-            Base: +{QUESTION_XP} XP | Rápido: +{QUESTION_XP * 2} XP ⚡
-          </span>
-        )}
+        <span className={`timer-countdown-badge${urgent ? ' urgent' : ''}`} role="timer">
+          <Icon name="clock" size={18} /> {secondsLeft} s
+        </span>
+      </div>
+      <div className="question-timer-track">
+        <div className={`question-timer-fill${urgent ? ' urgent' : ''}`} style={{ width: `${pct}%` }} />
       </div>
 
-      <div className="question-timer-box">
-        <div className="question-timer-top">
-          <span className={`timer-countdown-badge${urgent ? ' urgent' : ''}`}>
-            ⏱️ Tempo da Questão: <span>{secondsLeft}s</span>
-          </span>
-          <span className={`bonus-2x-pill${xpAvailable && (bonusActive || result?.fast) ? '' : ' expired'}`}>
-            {pillText}
-          </span>
-        </div>
-        <div className="question-timer-track">
-          <div
-            className={`question-timer-fill${urgent ? ' urgent' : ''}`}
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-      </div>
-
-      <div className="quiz-lumi-presenter">
-        <div className="quiz-lumi-avatar">
-          <img src={lumiSrc} alt="Lumi na questão" />
-        </div>
-        <div className="quiz-prompt-bubble">
-          <div className="quiz-micro-lesson">Assunto: {question.assunto}</div>
-          <h2 className="quiz-question-title">{question.question}</h2>
-        </div>
+      <div>
+        <p className="quiz-micro-lesson">{question.assunto}</p>
+        <h2 className="quiz-question-title">{question.question}</h2>
       </div>
 
       <div className={`quiz-options-list${question.type === 'true_false' ? ' tf-grid' : ''}`}>
@@ -143,28 +112,30 @@ export default function QuestionCard({
         })}
       </div>
 
+      {!result && <p className="quiz-xp">{xpText}</p>}
       <div
         className={`quiz-feedback-panel${
           result ? ` visible ${result.correct ? 'is-correct' : 'is-wrong'}` : ''
         }`}
       >
-        <div className="feedback-header">{feedbackTitle}</div>
+        <div className="feedback-top">
+          {result && (
+            <img src={asset(result.correct ? '/assets/lumi-celebrate.webp' : '/assets/lumi-coach.webp')} alt="" />
+          )}
+          <p className="feedback-header">{feedbackTitle}</p>
+        </div>
         {/* Só entra na tela depois da resposta, para não dar pista nem no leitor de tela */}
         {result && (
           <>
             <p className="feedback-explanation">{question.explanation}</p>
-            <div className="quiz-visual-cue">
-              <div className="cue-icon-box">📌</div>
-              <div>
-                Bizu da Lumi: {question.tip}
-                {question.source && (
-                  <>
-                    <br />
-                    <strong>Base legal:</strong> {question.source}
-                  </>
-                )}
-              </div>
-            </div>
+            <p className="feedback-explanation">
+              <strong>Para lembrar:</strong> {question.tip}
+            </p>
+            {question.source && (
+              <p className="feedback-explanation">
+                <strong>Base legal:</strong> {question.source}
+              </p>
+            )}
           </>
         )}
         {result && <ReportError questionId={question.id} />}
