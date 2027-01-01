@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Se a publicação automática por branch rodar, ela troca o app pelo README. Aqui o app volta.
+  workflow_run:
+    workflows: [pages build and deployment]
+    types: [completed]
+    branches: [main]
 
 # Nada é liberado por padrão; cada job pede só o que usa
 permissions: {}
@@ -40,7 +45,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Build para o subcaminho /fitloom/
+      - name: Build para o subcaminho do repositório
         run: npm run build
         env:
           PAGES_BASE: /${{ github.event.repository.name }}/
