@@ -1,10 +1,14 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import EpicCostumeCard from '../components/lumi/EpicCostumeCard'
+import ReportsCard from '../components/layout/ReportsCard'
+import BackupCard from '../components/profile/BackupCard'
+import ReminderCard from '../components/profile/ReminderCard'
+import ContestSwitch from '../components/layout/ContestSwitch'
+import DiagnosisCard from '../components/diagnosis/DiagnosisCard'
 import LumiAvatar from '../components/lumi/LumiAvatar'
 import { achievements } from '../data/achievements'
 import { careerById } from '../data/careers'
-import { LEAGUE_NAME, LEAGUE_TIER } from '../data/leagueRivals'
 import {
   ACCESSORY_POSE,
   accessoryOptions,
@@ -15,7 +19,6 @@ import {
   type BasePose,
   type FurOption,
 } from '../data/wardrobe'
-import { useLeague } from '../hooks/useLeague'
 import { useFeedback } from '../hooks/useFeedback'
 import { useGameStore } from '../store/useGameStore'
 import { useLumiLook, useLumiStore } from '../store/useLumiStore'
@@ -30,7 +33,7 @@ export default function ProfilePage() {
   const soundEnabled = useGameStore((s) => s.soundEnabled)
   const toggleSound = useGameStore((s) => s.toggleSound)
   const resetProgress = useGameStore((s) => s.resetProgress)
-  const { userName, careerId, streak, totalXp, isPro, answeredTotal, correctTotal } = useGameStore()
+  const { userName, careerId, streak, totalXp, weekXp, isPro, answeredTotal, correctTotal, bestLawStreak } = useGameStore()
   const {
     furKey,
     accessoryKey,
@@ -42,7 +45,6 @@ export default function ProfilePage() {
     reset: resetLumi,
   } = useLumiStore()
   const look = useLumiLook()
-  const { myRank } = useLeague()
   const showPush = useLumiPush((s) => s.show)
   const fx = useFeedback()
   const [tab, setTab] = useState<WardrobeTab>('free')
@@ -51,7 +53,7 @@ export default function ProfilePage() {
     answeredTotal > 0 ? `${Math.round((correctTotal / answeredTotal) * 100)}%` : '—'
 
   const achievementRows = achievements.map((a) => {
-    const current = a.progress.type === 'streak' ? Math.min(streak, a.progress.goal) : a.progress.current
+    const current = Math.min(a.progress.type === 'streak' ? streak : bestLawStreak, a.progress.goal)
     return { ...a, current, goal: a.progress.goal, done: current >= a.progress.goal }
   })
   const achievedCount = achievementRows.filter((a) => a.done).length
@@ -117,7 +119,7 @@ export default function ProfilePage() {
               marginTop: 3,
             }}
           >
-            🛡️ {LEAGUE_NAME} • Foco: {careerById(careerId).label}
+            🎯 Foco: {careerById(careerId).label}
           </div>
           <div
             style={{
@@ -132,7 +134,7 @@ export default function ProfilePage() {
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
             {isPro
-              ? '💎 Assinante Studyloom Pro (Vidas ∞ & Farda de Auditor)'
+              ? '💎 Assinante Studyloom Pro (Simulados ilimitados, evolução e treino montado)'
               : 'Plano Atual: Studyloom Gratuito'}
           </div>
         </div>
@@ -156,20 +158,27 @@ export default function ProfilePage() {
         <div className="p-stat-card">
           <span style={{ fontSize: '1.6rem' }}>🏆</span>
           <div>
-            <div className="p-stat-val">{LEAGUE_TIER}</div>
-            <div className="p-stat-lbl">Liga Atual (#{myRank})</div>
+            <div className="p-stat-val">{weekXp.toLocaleString('pt-BR')} XP</div>
+            <div className="p-stat-lbl">Nesta Semana</div>
           </div>
         </div>
         <div className="p-stat-card">
           <span style={{ fontSize: '1.6rem' }}>🎯</span>
           <div>
             <div className="p-stat-val">{accuracy}</div>
-            <div className="p-stat-lbl">Taxa de Acerto nas Bancas</div>
+            <div className="p-stat-lbl">Taxa de Acerto</div>
           </div>
         </div>
       </div>
 
-      <div className="avatar-creator-box">
+      <ContestSwitch />
+      <ReportsCard />
+
+      <DiagnosisCard />
+      <ReminderCard />
+      <BackupCard />
+
+      <div className="avatar-creator-box" style={{ marginTop: 18 }}>
         <div
           style={{
             display: 'flex',
@@ -219,7 +228,7 @@ export default function ProfilePage() {
               setTab('epic')
             }}
           >
-            <span>👑 Fantasias Épicas (XP / Ligas / Pro)</span>
+            <span>👑 Fantasias Épicas (XP / Concursos)</span>
           </button>
         </div>
 
@@ -333,6 +342,22 @@ export default function ProfilePage() {
         type="button"
         className="sidebar-util-btn"
         style={{ marginTop: 18 }}
+        onClick={() => navigate('/ligas')}
+      >
+        🏆 Ligas e meta da semana
+      </button>
+      <button
+        type="button"
+        className="sidebar-util-btn"
+        style={{ marginTop: 10 }}
+        onClick={() => navigate('/comunidade')}
+      >
+        ❤️ Comunidade
+      </button>
+      <button
+        type="button"
+        className="sidebar-util-btn"
+        style={{ marginTop: 10 }}
         onClick={toggleSound}
         aria-pressed={soundEnabled}
       >

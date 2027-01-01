@@ -4,7 +4,7 @@ import { pressable } from '../../utils/a11y'
 
 export default function MobileHeader() {
   const navigate = useNavigate()
-  const { streak, hearts, totalXp, isPro, toggleTheme } = useGameStore()
+  const { streak, totalXp, toggleTheme } = useGameStore()
 
   return (
     <header className="mobile-top-header" aria-label="Cabeçalho Mobile Studyloom">
@@ -25,13 +25,9 @@ export default function MobileHeader() {
           <span className="flame-animated">🔥</span>
           <span>{streak}</span>
         </div>
-        <div className="stat-chip xp" {...pressable(() => navigate('/ligas'), `${totalXp} XP, ver ranking`)}>
+        <div className="stat-chip xp" {...pressable(() => navigate('/ligas'), `${totalXp} XP, ver a semana`)}>
           <span>⚡</span>
           <span>{totalXp.toLocaleString('pt-BR')}</span>
-        </div>
-        <div className="stat-chip hearts">
-          <span className="heart-pulse">❤️</span>
-          <span>{isPro ? '∞' : hearts}</span>
         </div>
         <button
           type="button"

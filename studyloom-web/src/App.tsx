@@ -10,6 +10,8 @@ const SocialPage = lazy(() => import('./pages/SocialPage'))
 const ShopPage = lazy(() => import('./pages/ShopPage'))
 const ProPage = lazy(() => import('./pages/ProPage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const ExamPage = lazy(() => import('./pages/ExamPage'))
+const SummaryPage = lazy(() => import('./pages/SummaryPage'))
 const QuizPage = lazy(() => import('./pages/QuizPage'))
 
 export default function App() {
@@ -23,6 +25,8 @@ export default function App() {
         <Route path="loja" element={<ShopPage />} />
         <Route path="pro" element={<ProPage />} />
         <Route path="perfil" element={<ProfilePage />} />
+        <Route path="prova" element={<ExamPage />} />
+        <Route path="resumo" element={<SummaryPage />} />
         <Route path="quiz" element={<QuizPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

@@ -5,7 +5,7 @@ Plataforma web de estudo gamificado para concursos públicos, com Trilha do Edit
 
 ## Ver o app
 
-**https://samirsousa.github.io/fitloom/**: publicado automaticamente a cada push na `main` (GitHub Actions). Funciona no celular e pode ser instalado como app.
+**https://samirsousa.github.io/GoLumi/**: publicado automaticamente a cada push na `main` (GitHub Actions). Funciona no celular e pode ser instalado como app.
 
 ## Rodar o app localmente
 

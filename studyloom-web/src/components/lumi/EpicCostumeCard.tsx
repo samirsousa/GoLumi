@@ -34,7 +34,7 @@ export default function EpicCostumeCard({ costume, idPrefix }: Props) {
         </div>
         <button
           type="button"
-          className={`epic-action-btn${costume.unlock.type === 'pro' ? ' pro-btn' : ''}${equipped ? ' equipped-btn' : ''}`}
+          className={`epic-action-btn${equipped ? ' equipped-btn' : ''}`}
           onClick={() => equip(costume)}
         >
           {buttonLabel(costume)}

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useCountdown } from '../../hooks/useCountdown'
-import type { Question } from '../../data/questions'
+import { QUESTION_XP, topicById, type Question } from '../../data/questions'
+import ReportError from './ReportError'
 import { asset } from '../../utils/asset'
 
 export interface AnswerResult {
   correct: boolean
   gainedXp: number
+  // Acerto com o bônus 2x aplicado
   fast: boolean
 }
 
@@ -14,7 +16,10 @@ interface Props {
   index: number
   total: number
   nextLabel: string
-  onAnswer: (result: AnswerResult) => void
+  // Falso quando a questão já deu XP hoje
+  xpAvailable: boolean
+  // Registra a resposta e devolve o XP ganho
+  onAnswer: (correct: boolean, xp: number) => number
   onNext: () => void
 }
 
@@ -27,11 +32,16 @@ export default function QuestionCard({
   index,
   total,
   nextLabel,
+  xpAvailable: xpAvailableNow,
   onAnswer,
   onNext,
 }: Props) {
   const [selected, setSelected] = useState<number | null>(null)
   const [result, setResult] = useState<AnswerResult | null>(null)
+
+  // Fixa o valor inicial: responder muda o store e não pode mudar o texto desta questão
+  const [xpAvailable] = useState(xpAvailableNow)
+  const topic = topicById(question.topicId)
 
   const secondsLeft = useCountdown(question.timeLimit, selected === null)
   const bonusActive = secondsLeft > question.timeLimit * BONUS_RATIO
@@ -41,17 +51,16 @@ export default function QuestionCard({
 
   function handleSelect(i: number) {
     if (selected !== null) return
-    const correct = question.options[i].correct
-    const fast = correct && bonusActive
-    const gainedXp = correct ? (fast ? question.xp * 2 : question.xp) : 0
-    const res = { correct, gainedXp, fast }
+    const correct = question.options[i].key === question.answer
+    const gainedXp = onAnswer(correct, bonusActive ? QUESTION_XP * 2 : QUESTION_XP)
     setSelected(i)
-    setResult(res)
-    onAnswer(res)
+    setResult({ correct, gainedXp, fast: gainedXp > QUESTION_XP })
   }
 
   let pillText = '⚡ BÔNUS AGILIDADE 2X XP ATIVO!'
-  if (result?.fast) {
+  if (!xpAvailable) {
+    pillText = '🔁 REVISÃO: XP DE HOJE JÁ GANHO'
+  } else if (result?.fast) {
     pillText = `⚡ BÔNUS 2X XP CONQUISTADO EM ${elapsed}s! (+${result.gainedXp} XP)`
   } else if (secondsLeft === 0) {
     pillText = '⏱️ TEMPO ESGOTADO (XP NORMAL)'
@@ -66,20 +75,24 @@ export default function QuestionCard({
 
   let feedbackTitle = ''
   if (result) {
-    if (!result.correct) feedbackTitle = question.lumiFailTitle
-    else if (result.fast) feedbackTitle = `${question.lumiSuccessTitle} (⚡ +${result.gainedXp} XP Bônus 2x!)`
-    else feedbackTitle = `${question.lumiSuccessTitle} (+${result.gainedXp} XP)`
+    const answerText = question.type === 'true_false' ? (question.answer === 'C' ? 'CERTO' : 'ERRADO') : question.answer
+    if (!result.correct) feedbackTitle = `🦊 Gabarito: ${answerText}. Esta questão foi para o seu Caderno de Erros.`
+    else if (result.fast) feedbackTitle = `🔥 Gabarito: ${answerText}. Você acertou! (⚡ +${result.gainedXp} XP Bônus 2x!)`
+    else if (result.gainedXp > 0) feedbackTitle = `🔥 Gabarito: ${answerText}. Você acertou! (+${result.gainedXp} XP)`
+    else feedbackTitle = `🔥 Gabarito: ${answerText}. Você acertou!`
   }
 
   return (
     <article className="story-quiz-card">
       <div className="story-header-meta">
-        <span className={`story-pillar-badge ${question.pillar}`}>
-          {question.badgeIcon} Questão {index + 1}/{total} • {question.subject}
+        <span className={`story-pillar-badge ${topic.pillar}`}>
+          {topic.icon} Questão {index + 1}/{total} • {topic.subject}
         </span>
-        <span className="story-xp-pill">
-          Base: +{question.xp} XP | Rápido: +{question.xp * 2} XP ⚡
-        </span>
+        {xpAvailable && (
+          <span className="story-xp-pill">
+            Base: +{QUESTION_XP} XP | Rápido: +{QUESTION_XP * 2} XP ⚡
+          </span>
+        )}
       </div>
 
       <div className="question-timer-box">
@@ -87,7 +100,7 @@ export default function QuestionCard({
           <span className={`timer-countdown-badge${urgent ? ' urgent' : ''}`}>
             ⏱️ Tempo da Questão: <span>{secondsLeft}s</span>
           </span>
-          <span className={`bonus-2x-pill${bonusActive || result?.fast ? '' : ' expired'}`}>
+          <span className={`bonus-2x-pill${xpAvailable && (bonusActive || result?.fast) ? '' : ' expired'}`}>
             {pillText}
           </span>
         </div>
@@ -104,22 +117,17 @@ export default function QuestionCard({
           <img src={lumiSrc} alt="Lumi na questão" />
         </div>
         <div className="quiz-prompt-bubble">
-          <div className="quiz-micro-lesson">{question.microTip}</div>
+          <div className="quiz-micro-lesson">Assunto: {question.assunto}</div>
           <h2 className="quiz-question-title">{question.question}</h2>
         </div>
-      </div>
-
-      <div className="quiz-visual-cue">
-        <div className="cue-icon-box">{question.cueIcon}</div>
-        <div>{question.cueText}</div>
       </div>
 
       <div className={`quiz-options-list${question.type === 'true_false' ? ' tf-grid' : ''}`}>
         {question.options.map((opt, i) => {
           const answered = selected !== null
           const classes = ['quiz-option-btn']
-          if (answered && opt.correct) classes.push('correct')
-          if (answered && i === selected && !opt.correct) classes.push('wrong')
+          if (answered && opt.key === question.answer) classes.push('correct')
+          if (answered && i === selected && opt.key !== question.answer) classes.push('wrong')
           return (
             <button
               key={opt.key}
@@ -141,9 +149,25 @@ export default function QuestionCard({
         }`}
       >
         <div className="feedback-header">{feedbackTitle}</div>
-        <p className="feedback-explanation">
-          {result?.correct ? question.lumiSuccessMsg : question.lumiFailMsg}
-        </p>
+        {/* Só entra na tela depois da resposta, para não dar pista nem no leitor de tela */}
+        {result && (
+          <>
+            <p className="feedback-explanation">{question.explanation}</p>
+            <div className="quiz-visual-cue">
+              <div className="cue-icon-box">📌</div>
+              <div>
+                Bizu da Lumi: {question.tip}
+                {question.source && (
+                  <>
+                    <br />
+                    <strong>Base legal:</strong> {question.source}
+                  </>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+        {result && <ReportError questionId={question.id} />}
         <button type="button" className="primary-3d-btn" onClick={onNext}>
           {nextLabel}
         </button>

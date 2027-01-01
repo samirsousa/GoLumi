@@ -5,7 +5,7 @@
 // - não usa importScripts nem executa código vindo do cache;
 // - páginas sempre tentam a rede primeiro, então uma versão nova chega assim que houver internet.
 
-const CACHE = 'studyloom-v1'
+const CACHE = 'studyloom-v2'
 const MAX_ENTRIES = 80
 
 // Pasta onde o app está publicado: "/" localmente, "/fitloom/" no GitHub Pages
@@ -15,6 +15,8 @@ const BASE = new URL('./', self.location).pathname
 const SHELL = [
   '',
   'manifest.webmanifest',
+  'fonts/nunito.woff2',
+  'fonts/plus-jakarta-sans.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/favicon-48.png',

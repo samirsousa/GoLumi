@@ -1,3 +1,4 @@
+import type { AreaId } from './careers'
 import { asset } from '../utils/asset'
 
 export type FurKey = 'classic' | 'urban-grey' | 'cream'
@@ -31,8 +32,8 @@ export interface BasePose {
 // Como cada fantasia épica é liberada
 export type EpicUnlock =
   | { type: 'xp'; cost: number }
-  | { type: 'league' }
-  | { type: 'pro' }
+  // Uniforme dos concursos de uma área
+  | { type: 'contest'; areaId: AreaId }
 
 export interface EpicCostume {
   id: EpicId
@@ -158,31 +159,31 @@ export const epicCostumes: EpicCostume[] = [
     skinTitle: 'Fantasia Épica: Toga de Juiz / Magistrado ⚖️',
     cardTitle: '⚖️ Toga de Juiz / Magistrado',
     cardDesc:
-      'Vestimenta solene com jabô branco, bordado dourado e martelo para as Ligas altas de carreiras jurídicas.',
-    tierBadge: '🏆 LIGA MAGISTRATURA',
+      'Vestimenta solene com jabô branco, bordado dourado e martelo. É o uniforme dos concursos de Tribunais.',
+    tierBadge: '⚖️ TRIBUNAIS',
     tierClass: 'league-tier',
-    unlockReq: '🏆 Recompensa da zona de promoção (top 3 da liga)',
-    equipLabel: '🏆 Equipar Toga de Magistrado',
+    unlockReq: '⚖️ Uniforme de Tribunais',
+    equipLabel: '⚖️ Equipar Toga de Magistrado',
     pushMsg:
       '⚖️ Toga Solene de Juiz / Magistrado equipada na Lumi 3D! Autoridade máxima nas carreiras jurídicas!',
-    unlock: { type: 'league' },
+    unlock: { type: 'contest', areaId: 'tribunais' },
   },
   {
     id: 'auditor',
     imgPath: asset('/assets/lumi-auditor.webp'),
-    imgAlt: 'Lumi Farda de Auditor Fiscal 3D',
-    skinTag: '🛡️ Lumi Auditora',
-    skinTitle: 'Fantasia Épica: Farda de Auditor / Fiscal 🛡️',
-    cardTitle: '🛡️ Farda de Auditor / Fiscal',
+    imgAlt: 'Lumi com colete tático',
+    skinTag: '🚓 Lumi Agente',
+    skinTitle: 'Fantasia Épica: Colete Tático 🚓',
+    cardTitle: '🚓 Colete Tático',
     cardDesc:
-      'Colete tático com insígnia dourada e tablet analítico voltado para concursos de controle e fiscalização.',
-    tierBadge: '💎 STUDYLOOM PRO',
-    tierClass: 'pro-tier',
-    unlockReq: '💎 Exclusivo Plano Studyloom Pro',
-    equipLabel: '💎 Equipar Farda de Auditor',
+      'Colete tático com insígnia dourada e tablet de investigação. É o uniforme das Carreiras Policiais.',
+    tierBadge: '🚓 POLICIAIS',
+    tierClass: 'league-tier',
+    unlockReq: '🚓 Uniforme das Carreiras Policiais',
+    equipLabel: '🚓 Equipar Colete Tático',
     pushMsg:
-      '🛡️ Farda Tática de Auditor / Fiscal equipada na Lumi 3D! Pronta para gabaritar Controle e Fiscalização!',
-    unlock: { type: 'pro' },
+      '🚓 Colete Tático equipado na Lumi 3D! Pronta para as Carreiras Policiais!',
+    unlock: { type: 'contest', areaId: 'policiais' },
   },
 ]
 

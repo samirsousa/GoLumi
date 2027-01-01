@@ -10,7 +10,7 @@ export default function LumiPushBanner() {
 
   function handleClick() {
     hide()
-    navigate('/quiz', { state: { startIndex: 0 } })
+    navigate('/quiz')
   }
 
   return (

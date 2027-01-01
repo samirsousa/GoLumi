@@ -1,0 +1,43 @@
+import { itemsOf } from './item.ts'
+
+const item = itemsOf('informatica')
+
+// Ao incluir questões, acrescente no fim com um id novo. O progresso do aluno é salvo por id.
+export const informatica2 = [
+  item('inf-ce-001', 'Redes e Internet', 'C', 'o DNS traduz nomes de domínio em endereços IP.', 'Sem ele, o usuário teria de digitar o número do servidor.', 'DNS: agenda da Internet.'),
+  item('inf-ce-002', 'Redes e Internet', 'E', 'o endereço IPv6 tem 32 bits, a mesma quantidade do IPv4.', 'O IPv4 tem 32 bits, e o IPv6, 128.', 'IPv6: 128 bits.'),
+  item('inf-ce-003', 'Redes e Internet', 'C', 'o roteador encaminha pacotes entre redes diferentes.', 'O switch conecta dispositivos dentro da mesma rede local.', 'Roteador liga redes, switch liga máquinas.'),
+  item('inf-ce-004', 'Redes e Internet', 'E', 'o protocolo UDP garante a entrega e a ordem dos pacotes.', 'Quem oferece essa garantia é o TCP. O UDP é mais simples e rápido, sem confirmação.', 'TCP confirma, UDP manda.'),
+  item('inf-ce-005', 'Redes e Internet', 'C', 'o DHCP distribui automaticamente endereços IP aos dispositivos da rede.', 'Ele também informa outras configurações, como o gateway e o DNS.', 'DHCP: dá o endereço.'),
+  item('inf-ce-006', 'Redes e Internet', 'E', 'o protocolo SMTP é usado para o usuário baixar mensagens do servidor para o seu programa de e-mail.', 'O SMTP envia mensagens. Para receber, usam-se POP3 ou IMAP.', 'SMTP: sua mensagem tá partindo.'),
+  item('inf-ce-007', 'Redes e Internet', 'C', 'o protocolo IMAP permite ler as mensagens mantendo-as sincronizadas no servidor.', 'O POP3, na configuração clássica, baixa as mensagens para um único dispositivo.', 'IMAP: igual em todo aparelho.'),
+  item('inf-ce-008', 'Redes e Internet', 'E', 'a porta padrão do HTTPS é a 80.', 'A porta 80 é a do HTTP. O HTTPS usa a 443.', 'HTTPS: 443.'),
+  item('inf-ce-009', 'Redes e Internet', 'C', 'o modelo OSI tem sete camadas, e a de transporte fica acima da camada de rede.', 'A ordem, de baixo para cima, é física, enlace, rede, transporte, sessão, apresentação e aplicação.', 'OSI: sete andares.'),
+  item('inf-ce-010', 'Segurança da informação', 'C', 'na criptografia assimétrica, o que é cifrado com a chave pública só é decifrado com a chave privada correspondente.', 'Na simétrica, a mesma chave cifra e decifra.', 'Assimétrica: par de chaves.'),
+  item('inf-ce-011', 'Segurança da informação', 'E', 'na assinatura digital, o remetente usa a chave pública do destinatário para assinar.', 'O remetente assina com a própria chave privada. A chave pública dele serve para conferir.', 'Assino com a minha privada.'),
+  item('inf-ce-012', 'Segurança da informação', 'C', 'a função de hash gera resumo de tamanho fixo, a partir do qual não se recupera a mensagem original de forma prática.', 'Ela serve para verificar a integridade.', 'Hash: ida sem volta.'),
+  item('inf-ce-013', 'Segurança da informação', 'E', 'o ransomware exibe anúncios indesejados sem causar outro efeito.', 'Esse é o adware. O ransomware bloqueia ou cifra os dados e exige resgate.', 'Ransom: resgate.'),
+  item('inf-ce-014', 'Segurança da informação', 'C', 'o worm propaga-se pela rede sem precisar infectar um arquivo hospedeiro.', 'O vírus depende de um arquivo ou programa hospedeiro para se espalhar.', 'Worm anda sozinho.'),
+  item('inf-ce-015', 'Segurança da informação', 'E', 'o spyware é um dispositivo físico que filtra o tráfego da rede.', 'O spyware é programa que espiona o usuário. O filtro de tráfego é o firewall.', 'Spy: espião.'),
+  item('inf-ce-016', 'Segurança da informação', 'C', 'a autenticação em dois fatores combina, por exemplo, senha e código gerado no celular.', 'Os fatores são de tipos diferentes: algo que se sabe, que se tem ou que se é.', 'Dois fatores, dois tipos.'),
+  item('inf-ce-017', 'Segurança da informação', 'E', 'usar duas senhas diferentes para o mesmo acesso caracteriza autenticação de dois fatores.', 'As duas senhas são do mesmo tipo, algo que se sabe.', 'Duas senhas, um fator só.'),
+  item('inf-ce-018', 'Segurança da informação', 'C', 'no backup incremental, copiam-se os arquivos alterados desde o último backup, completo ou incremental.', 'A cópia é rápida, mas a restauração exige o completo e todos os incrementais.', 'Incremental: só o novo.'),
+  item('inf-ce-019', 'Bancos de dados', 'C', 'em um banco relacional, a chave estrangeira referencia a chave de outra tabela.', 'Ela mantém a ligação entre os registros e a integridade referencial.', 'Estrangeira aponta para fora.'),
+  item('inf-ce-020', 'Bancos de dados', 'E', 'o comando SQL DELETE FROM pessoa, sem a cláusula WHERE, apaga a estrutura da tabela.', 'Ele apaga todas as linhas, mas a tabela continua existindo. DROP TABLE remove a estrutura.', 'DELETE tira linhas, DROP tira a tabela.'),
+  item('inf-ce-021', 'Bancos de dados', 'C', 'em SQL, a função COUNT(*) conta as linhas do resultado.', 'SUM soma valores, e AVG calcula a média.', 'COUNT conta.'),
+  item('inf-ce-022', 'Bancos de dados', 'E', 'em SQL, a cláusula HAVING filtra linhas antes do agrupamento.', 'WHERE filtra antes do agrupamento, e HAVING filtra os grupos.', 'WHERE linha, HAVING grupo.'),
+  item('inf-ce-023', 'Bancos de dados', 'C', 'a normalização de um banco de dados reduz a redundância.', 'Ela organiza os atributos em tabelas conforme as suas dependências.', 'Normalizar: não repetir.'),
+  item('inf-ce-024', 'Bancos de dados', 'E', 'os bancos NoSQL exigem que todos os registros tenham exatamente as mesmas colunas.', 'Muitos deles aceitam esquemas flexíveis, como documentos com campos diferentes.', 'NoSQL: esquema flexível.'),
+  item('inf-ce-025', 'Programação em Python', 'C', 'em Python, a expressão len([3, 5, 7]) resulta em 3.', 'A função len devolve a quantidade de elementos da lista.', 'len: quantos.'),
+  item('inf-ce-026', 'Programação em Python', 'E', 'em Python, o primeiro elemento da lista x é acessado por x[1].', 'Os índices começam em zero. O primeiro é x[0].', 'Python conta do zero.'),
+  item('inf-ce-027', 'Programação em Python', 'C', 'em Python, a expressão 7 // 2 resulta em 3.', 'O operador // faz divisão inteira. O operador / resultaria em 3.5.', 'Duas barras: sem resto.'),
+  item('inf-ce-028', 'Programação em Python', 'E', 'em Python, list(range(1, 4)) resulta em [1, 2, 3, 4].', 'O limite final não é incluído. O resultado é [1, 2, 3].', 'range para antes do fim.'),
+  item('inf-ce-029', 'Programação em Python', 'C', 'em Python, um dicionário armazena pares de chave e valor.', 'O acesso é feito pela chave, como em d[\'nome\'].', 'Dicionário: palavra e significado.'),
+  item('inf-ce-030', 'Ciência de dados e IA', 'C', 'a mineração de dados busca padrões úteis em grandes conjuntos de dados.', 'Ela faz parte do processo de descoberta de conhecimento.', 'Minerar: achar padrão.'),
+  item('inf-ce-031', 'Ciência de dados e IA', 'E', 'agrupar clientes por semelhança, sem rótulos prévios, é tarefa de aprendizado supervisionado.', 'O agrupamento é aprendizado não supervisionado, porque não há resposta conhecida no treino.', 'Sem rótulo: não supervisionado.'),
+  item('inf-ce-032', 'Ciência de dados e IA', 'C', 'em um classificador de fraudes, o falso negativo é a fraude que o modelo não identificou.', 'O falso positivo é o caso normal apontado como fraude.', 'Falso negativo: passou batido.'),
+  item('inf-ce-033', 'Ciência de dados e IA', 'E', 'se 99% das operações são legítimas, um modelo com 99% de acurácia é necessariamente bom para detectar fraudes.', 'Bastaria classificar tudo como legítimo para obter esse resultado, sem detectar nenhuma fraude.', 'Classe rara engana a acurácia.'),
+  item('inf-ce-034', 'Sistemas e nuvem', 'C', 'no modelo SaaS, o usuário acessa um programa pronto pela Internet, sem gerenciar a infraestrutura.', 'No IaaS, o cliente contrata infraestrutura, como máquinas virtuais.', 'SaaS: programa pronto.'),
+  item('inf-ce-035', 'Sistemas e nuvem', 'E', 'o sistema operacional Linux não permite o uso de permissões de acesso a arquivos.', 'O Linux controla leitura, escrita e execução para dono, grupo e outros.', 'Linux: rwx.'),
+  item('inf-ce-036', 'Sistemas e nuvem', 'C', 'a memória RAM é volátil: perde o conteúdo quando o computador é desligado.', 'O SSD e o disco rígido mantêm os dados sem energia.', 'RAM esquece.'),
+]

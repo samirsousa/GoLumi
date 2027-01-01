@@ -1,16 +1,17 @@
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '../../store/useGameStore'
-import { LEAGUE_NAME, PROMOTION_SLOTS } from '../../data/leagueRivals'
+import { LEAGUE_NAME, PROMOTION_SLOTS } from '../../data/league'
 import { careerById } from '../../data/careers'
 import { rankMedal, useLeague } from '../../hooks/useLeague'
+import WeekGoal from './WeekGoal'
 import LumiAvatar from '../lumi/LumiAvatar'
 import { pressable } from '../../utils/a11y'
 
 export default function RightPanel() {
   const navigate = useNavigate()
-  const { careerId, streak, hearts, totalXp, dailyXp, dailyXpGoal, isPro } = useGameStore()
+  const { careerId, streak, totalXp, dailyXp, dailyXpGoal, isPro } = useGameStore()
   const dailyPct = Math.min(100, Math.round((dailyXp / dailyXpGoal) * 100))
-  const { myRank, xpToPromotion } = useLeague()
+  const { myRank, open, xpToPromotion, weekXp, weekGoal } = useLeague()
 
   return (
     <aside className="right-widgets-panel" aria-label="Estatísticas e Ligas de Concurseiros">
@@ -22,14 +23,10 @@ export default function RightPanel() {
         <div
           className="stat-chip xp"
           title="Total de XP"
-          {...pressable(() => navigate('/ligas'), `${totalXp} XP, ver ranking`)}
+          {...pressable(() => navigate('/ligas'), `${totalXp} XP, ver a semana`)}
         >
           <span>⚡</span>
           <span>{totalXp.toLocaleString('pt-BR')}</span>
-        </div>
-        <div className="stat-chip hearts" title="Vidas restantes">
-          <span className="heart-pulse">❤️</span>
-          <span>{isPro ? '∞' : hearts}</span>
         </div>
       </div>
 
@@ -47,12 +44,12 @@ export default function RightPanel() {
         </div>
         {isPro ? (
           <div style={{ fontSize: '0.8rem', fontWeight: 700, lineHeight: 1.35 }}>
-            ✅ Pro ativo: <strong>vidas ilimitadas</strong> e Farda de Auditor liberadas.
+            ✅ Pro ativo: <strong>simulados ilimitados</strong>, evolução e treino montado.
           </div>
         ) : (
           <>
             <div style={{ fontSize: '0.8rem', fontWeight: 700, lineHeight: 1.35 }}>
-              Estude com <strong>vidas ilimitadas</strong> e libere a Farda de Auditor da Lumi.
+              Saiba <strong>onde você perde ponto</strong> e treine isso até a prova.
             </div>
             <button
               type="button"
@@ -116,12 +113,13 @@ export default function RightPanel() {
 
       <div className="side-widget-card">
         <div className="widget-header">
-          <span className="widget-title">🏆 {LEAGUE_NAME}</span>
+          <span className="widget-title">🏆 {open ? LEAGUE_NAME : 'Sua semana'}</span>
           <button type="button" className="widget-link-btn" onClick={() => navigate('/ligas')}>
-            Ver ranking
+            {open ? 'Ver ranking' : 'Ver'}
           </button>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        {!open && <WeekGoal weekXp={weekXp} weekGoal={weekGoal} />}
+        {open && <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <div
             style={{
               width: 48,
@@ -144,7 +142,7 @@ export default function RightPanel() {
                 : `Faltam ${xpToPromotion} XP para a zona de promoção`}
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </aside>
   )

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { careerById, careers, type CareerId } from '../../data/careers'
+import { areas, careerById, careersByArea, type AreaId, type CareerId } from '../../data/careers'
 import { dailyGoals } from '../../data/dailyGoals'
 import { triggerFeedback } from '../../hooks/useFeedback'
 import { useGameStore } from '../../store/useGameStore'
+import { wearOutfit } from '../../hooks/useContest'
 import { useIntroStore } from '../../store/useIntroStore'
 import { useLumiPush } from '../../store/useLumiPush'
 import LumiSplashFace from './LumiSplashFace'
@@ -19,7 +20,7 @@ type Step = 0 | 1 | 2 | 3
 
 const stepProgress: Record<Step, { pct: number; label: string }> = {
   0: { pct: 20, label: 'Boas-vindas' },
-  1: { pct: 50, label: 'Etapa 1 / 2 • Carreira-Alvo' },
+  1: { pct: 50, label: 'Etapa 1 / 2 • Concurso' },
   2: { pct: 80, label: 'Etapa 2 / 2 • Meta Diária' },
   3: { pct: 100, label: 'Trilha Pronta! 🎉' },
 }
@@ -43,8 +44,10 @@ function IntroFlow() {
   const [step, setStep] = useState<Step>(0)
   // Ao rever a abertura, as escolhas atuais já vêm marcadas
   const [careerId, setCareerId] = useState<CareerId | null>(
-    game.onboardingCompleted ? game.careerId : null,
+    game.onboardingCompleted ? careerById(game.careerId).id : null,
   )
+  // Área aberta na pergunta do concurso
+  const [areaId, setAreaId] = useState<AreaId | null>(null)
   const [goalXp, setGoalXp] = useState<number | null>(
     game.onboardingCompleted ? game.dailyXpGoal : null,
   )
@@ -103,6 +106,8 @@ function IntroFlow() {
         careerId: career.id,
         dailyXpGoal: goalXp ?? game.dailyXpGoal,
       })
+      // A Lumi veste o uniforme do concurso escolhido
+      wearOutfit(career)
       showPush(
         `🔥 Bem-vindo(a), ${userName}! Sua Trilha para "${career.label}" está pronta. Conclua uma bateria hoje para manter a ofensiva acesa.`,
       )
@@ -184,8 +189,8 @@ function IntroFlow() {
               </div>
               <h1 className="onb-title">Domine o edital resolvendo questões todos os dias.</h1>
               <p className="onb-subtitle">
-                Treine Português, Direito Constitucional, Raciocínio Lógico e Administrativo com bônus
-                de velocidade. Responda 2 perguntas para a Lumi ajustar a Trilha do Edital ao seu foco!
+                Polícia Federal, Tribunais, Fiscal ou INSS: responda 2 perguntas e a Lumi monta a sua
+                Trilha do Edital!
               </p>
               <button type="button" className="btn-vamos-iniciar" onClick={() => setStep(1)}>
                 <span>Vamos Iniciar</span>
@@ -200,32 +205,61 @@ function IntroFlow() {
             <div className="kiss-camera-viewport">
               <img
                 src={asset('/assets/lumi-hero.webp')}
-                alt="Lumi 3D perguntando sua carreira-alvo"
+                alt="Lumi 3D perguntando o seu concurso"
                 className="lumi-thumbsup-img"
               />
             </div>
             <div className="onb-copy-col">
               <div className="onb-speech-bubble">
-                🦊 <strong>Pergunta 1 de 2:</strong> "Qual é a sua carreira-alvo principal no
-                Studyloom?"
+                🦊 <strong>Pergunta 1 de 2:</strong>{' '}
+                {areaId ? '"E qual concurso dessa área?"' : '"Para qual área você vai estudar?"'}
               </div>
-              <h2 className="onb-title">Escolha sua Carreira-Alvo</h2>
-              <div className="onb-options-grid">
-                {careers.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    className={`onb-choice-card${careerId === c.id ? ' selected' : ''}`}
-                    onClick={() => chooseCareer(c.id)}
-                  >
-                    <span className="onb-choice-icon">{c.icon}</span>
-                    <div>
-                      <div className="onb-choice-title">{c.title}</div>
-                      <div className="onb-choice-desc">{c.desc}</div>
-                    </div>
+              <h2 className="onb-title">{areaId ? 'Escolha o seu Concurso' : 'Escolha a sua Área'}</h2>
+              {areaId ? (
+                <>
+                  <div className="onb-options-grid">
+                    {careersByArea(areaId).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        className={`onb-choice-card${careerId === c.id ? ' selected' : ''}`}
+                        onClick={() => chooseCareer(c.id)}
+                      >
+                        <span className="onb-choice-icon">{c.icon}</span>
+                        <div>
+                          <div className="onb-choice-title">{c.title}</div>
+                          <div className="onb-choice-desc">{c.status}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="onb-back-btn" onClick={() => setAreaId(null)}>
+                    ← Trocar de área
                   </button>
-                ))}
-              </div>
+                </>
+              ) : (
+                <div className="onb-options-grid">
+                  {areas.map((a) => (
+                    <button
+                      key={a.id}
+                      type="button"
+                      className={`onb-choice-card${career?.areaId === a.id ? ' selected' : ''}`}
+                      onClick={() => {
+                        triggerFeedback('tap')
+                        setAreaId(a.id)
+                      }}
+                    >
+                      <img src={a.outfitImg} alt="" className="onb-choice-skin" />
+                      <div>
+                        <div className="onb-choice-title">
+                          {a.icon} {a.title}
+                        </div>
+                        <div className="onb-choice-desc">{a.desc}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -241,7 +275,7 @@ function IntroFlow() {
             </div>
             <div className="onb-copy-col">
               <div className="onb-speech-bubble">
-                🦊 <strong>Pergunta 2 de 2:</strong> "Excelente carreira! Quanto XP você quer
+                🦊 <strong>Pergunta 2 de 2:</strong> "Excelente escolha! Quanto XP você quer
                 conquistar por dia resolvendo questões?"
               </div>
               <h2 className="onb-title">Sua meta diária de estudo</h2>
@@ -283,7 +317,7 @@ function IntroFlow() {
               <div className="conversion-summary-badges">
                 {career && (
                   <span className="conv-pill">
-                    {career.icon} Carreira: {career.label}
+                    {career.icon} Concurso: {career.label}
                   </span>
                 )}
                 {goal && <span className="conv-pill">🔥 Meta: {goal.xp} XP/dia</span>}

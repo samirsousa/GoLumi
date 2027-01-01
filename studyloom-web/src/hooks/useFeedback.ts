@@ -10,7 +10,6 @@ export type FeedbackEvent =
   | 'batteryComplete'
   | 'reward'
   | 'proActivated'
-  | 'heartsRefill'
   | 'freeze'
   | 'highFive'
   | 'onboardingDone'
@@ -35,7 +34,6 @@ const recipes: Record<FeedbackEvent, Recipe> = {
   batteryComplete: { sound: 'fanfare', particles: [['confetti'], ['flames', 300]], vibrate: SHORT },
   reward: { sound: 'fanfare', particles: [['confetti']], vibrate: SHORT },
   proActivated: { sound: 'fanfare', particles: [['confetti'], ['hearts', 250]], vibrate: SHORT },
-  heartsRefill: { sound: 'correct', particles: [['hearts']] },
   freeze: { sound: 'correct', particles: [['confetti']] },
   highFive: { sound: 'correct', particles: [['flames']], vibrate: SHORT },
   onboardingDone: { sound: 'fanfare', particles: [['confetti'], ['flames']] },

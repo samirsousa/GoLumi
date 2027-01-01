@@ -1,10 +1,9 @@
 import type { ProPlanId } from '../data/proPlans'
 import { useGameStore } from '../store/useGameStore'
-import { useLumiStore } from '../store/useLumiStore'
 import { useLumiPush } from '../store/useLumiPush'
 import { triggerFeedback } from './useFeedback'
 
-// Assinatura e cancelamento do Pro, que mexem no jogo e no avatar ao mesmo tempo
+// Assinatura e cancelamento do Pro, com os avisos da Lumi
 export function useProSubscription() {
   const isPro = useGameStore((s) => s.isPro)
   const proPlan = useGameStore((s) => s.proPlan)
@@ -15,17 +14,13 @@ export function useProSubscription() {
   // TODO backend: abrir o pagamento (Pix ou cartão) e ativar só após a confirmação
   function subscribe(plan: ProPlanId) {
     activatePro(plan)
-    useLumiStore.getState().equipEpic('auditor')
     triggerFeedback('proActivated')
-    showPush('💎 Bem-vindo ao Studyloom Pro! Vidas ilimitadas (❤️ ∞) e a Farda de Auditor / Fiscal foram ativadas!')
+    showPush('💎 Bem-vindo ao Studyloom Pro! Comece por Rumo à Prova: simulados, evolução e treino montado estão lá.')
   }
 
   function cancel() {
     cancelPro()
-    // A farda é exclusiva do Pro, então a Lumi volta para a pose base
-    const lumi = useLumiStore.getState()
-    if (lumi.activeEpicId === 'auditor') lumi.equipBasePose(lumi.basePoseKey)
-    showPush('Assinatura Pro cancelada. Suas vidas voltam a valer e a Lumi guardou a Farda de Auditor.')
+    showPush('Assinatura Pro cancelada. Os limites do plano grátis voltam a valer. Seu histórico continua salvo.')
   }
 
   return { isPro, proPlan, subscribe, cancel }

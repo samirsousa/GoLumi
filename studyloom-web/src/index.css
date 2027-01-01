@@ -1,3 +1,18 @@
+/* Fontes servidas pelo próprio site (licença OFL em public/fonts) */
+@font-face {
+  font-family: 'Nunito';
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url('/fonts/nunito.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
+}
+
 :root {
   /* Paleta Oficial FitLoom */
   --orange-500: #FF5722;
@@ -2826,5 +2841,604 @@ html, body {
 @media (max-width: 960px) {
   .right-widgets-panel {
     padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Aviso de dados fictícios (Ligas e Comunidade) */
+.demo-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--border-subtle);
+  border-radius: 14px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Lista do Caderno de Erros */
+.review-item {
+  margin-bottom: 10px;
+  padding: 12px 16px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--surface-card);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.review-item summary {
+  cursor: pointer;
+}
+
+.review-item p {
+  margin: 10px 0 0;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.review-due {
+  color: var(--orange-400);
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+/* Em celular estreito o nome não cabe ao lado dos indicadores; o ícone da marca fica */
+@media (max-width: 480px) {
+  .mobile-top-header .brand-wordmark {
+    display: none;
+  }
+}
+
+/* No celular o conteúdo não pode ficar mais largo que a tela, e as legendas quebram linha */
+@media (max-width: 960px) {
+  .web-app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .zig-node-caption {
+    max-width: 164px;
+  }
+  /* Desce a Lumi para não cobrir a legenda do primeiro nó */
+  .trail-lumi-companion {
+    margin-top: 40px;
+  }
+  .section-header-banner {
+    flex-wrap: wrap;
+  }
+}
+
+/* Diagnóstico de desempenho (Perfil) */
+.diagnosis-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--surface-card);
+}
+
+.diagnosis-row-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.diagnosis-detail {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+/* Escolha do concurso (Perfil e abertura) */
+.contest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.contest-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.contest-card.active {
+  border-color: var(--orange-500);
+}
+
+.contest-card img {
+  width: 100%;
+  max-width: 150px;
+  border-radius: 16px;
+}
+
+.contest-card-title {
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+
+.contest-card-state {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.onb-choice-skin {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+/* Situação do concurso, no topo da Trilha */
+.outlook-note {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--surface-card);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.outlook-note summary {
+  color: var(--text-primary);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.outlook-note p {
+  margin: 8px 0 0;
+}
+
+/* Concursos da área escolhida */
+.contest-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.contest-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contest-row.active {
+  border-color: var(--emerald-500);
+}
+
+.onb-back-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.exam-countdown {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: var(--emerald-tint);
+  color: var(--text-primary);
+  font-weight: 900;
+}
+
+.week-goal-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.league-headline {
+  margin: 16px 0 10px;
+  font-weight: 900;
+}
+
+/* Ligas e Comunidade sem participantes */
+.empty-state {
+  margin-top: 16px;
+  padding: 24px;
+  border: 2px dashed var(--border-subtle);
+  border-radius: 20px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.empty-state strong {
+  color: var(--text-primary);
+  font-size: 1rem;
+}
+
+/* Reportar erro */
+.report-link {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.report-done,
+.report-box {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.report-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.report-reasons button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-text {
+  max-height: 160px;
+  overflow: auto;
+  font-family: inherit;
+  font-size: 0.76rem;
+  white-space: pre-wrap;
+}
+
+/* Simulado */
+.mock-rule {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.quiz-option-btn.chosen {
+  border-color: var(--orange-500);
+}
+
+.mock-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.mock-map button {
+  min-height: 44px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mock-map button.answered {
+  background: var(--emerald-tint);
+}
+
+.mock-map button.current {
+  border-color: var(--orange-500);
+}
+
+.mock-score {
+  font-weight: 700;
+}
+
+.mock-score strong {
+  display: block;
+  margin-top: 4px;
+}
+
+.mock-review {
+  width: 100%;
+  text-align: left;
+}
+
+.mock-review details {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+.mock-review summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Plano de hoje, na Trilha */
+.study-plan {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 20px;
+  background: var(--surface-card);
+}
+
+.study-plan h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.study-plan button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 14px;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.study-plan button span:nth-child(2) {
+  flex: 1;
+}
+
+.study-plan button.done {
+  color: var(--text-secondary);
+}
+
+.study-plan p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Rumo à Prova */
+.exam-card-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.exam-text {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.exam-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exam-blocks span {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--surface-elevated);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.exam-report {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+}
+
+.exam-report h3,
+.summary-topic h3 {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+
+.exam-verdict {
+  padding: 14px 16px;
+  border: 2px solid var(--emerald-500);
+  border-radius: 16px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.exam-verdict.out {
+  border-color: var(--heart-red);
+}
+
+.exam-verdict strong {
+  font-size: 0.96rem;
+}
+
+.exam-verdict p {
+  margin: 6px 0 0;
+}
+
+.exam-verdict ul,
+.summary-topic ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.exam-track {
+  position: relative;
+}
+
+.exam-min {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--text-primary);
+}
+
+.exam-cost {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.exam-topic {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+}
+
+.exam-topic button,
+.card-link,
+.training-form select,
+.training-form input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.card-link:focus-within {
+  outline: 3px solid var(--orange-500);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.training-form label,
+label.training-form {
+  display: grid;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.training-form select {
+  width: 100%;
+  /* 16 px evita o zoom automático do iPhone */
+  font-size: 1rem;
+}
+
+.primary-3d-btn:disabled,
+.report-reasons button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Resumo de véspera */
+.summary-topic {
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--surface-card);
+}
+
+.summary-topic summary {
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.summary-topic li {
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.summary-source {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+@media print {
+  .left-sidebar,
+  .mobile-header,
+  .right-widgets-panel,
+  .bottom-nav,
+  .no-print {
+    display: none !important;
+  }
+
+  .summary-topic {
+    border: 0;
+    break-inside: auto;
   }
 }

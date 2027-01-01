@@ -18,7 +18,7 @@ export const weakPoints: WeakPoint[] = [
   {
     id: 'inviolabilidade',
     title: '1. Direito Constitucional — Inviolabilidade de Domicílio (Art. 5º, XI)',
-    badge: '⚠️ Cebraspe / FGV',
+    badge: '⚖️ Lei Seca',
     trap: '"Ordem judicial permite entrar na casa à noite sem consentimento do morador."',
     answer:
       'Ordem judicial SÓ permite entrada durante o dia! À noite, apenas flagrante delito, desastre ou para prestar socorro.',
@@ -38,7 +38,7 @@ export const flashcards: Flashcard[] = [
     icon: '📚',
     frontLabel: 'Português: Crase',
     backTitle: '📚 Crase Proibida',
-    backText: 'NUNCA ocorre crase antes de verbos, pronomes pessoais ou palavras masculinas!',
+    backText: 'Não ocorre crase antes de verbos, de pronomes pessoais e, em regra, de palavras masculinas.',
   },
   {
     id: 'petreas',
@@ -46,7 +46,7 @@ export const flashcards: Flashcard[] = [
     frontLabel: 'CF/88: FO-VO-SE-DI',
     backTitle: '⚖️ Cláusulas Pétreas',
     backText:
-      'Art. 60 §4º CF: Forma federativa, Voto DSU, Separação dos Poderes e Direitos/Garantias Individuais.',
+      'Art. 60 §4º CF: Forma federativa, Voto direto, secreto, universal e periódico, Separação dos Poderes e Direitos e garantias individuais.',
   },
   {
     id: 'atos',

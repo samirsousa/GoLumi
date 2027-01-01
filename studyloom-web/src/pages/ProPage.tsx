@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { epicCostumes } from '../data/wardrobe'
+import { useNavigate } from 'react-router-dom'
+import { asset } from '../utils/asset'
 import {
   annualSavings,
   formatBrl,
@@ -11,9 +12,8 @@ import {
 import { useProSubscription } from '../hooks/useProSubscription'
 import { useFeedback } from '../hooks/useFeedback'
 
-const auditor = epicCostumes.find((c) => c.id === 'auditor')!
-
 export default function ProPage() {
+  const navigate = useNavigate()
   const { isPro, proPlan, subscribe, cancel } = useProSubscription()
   const [selectedPlan, setSelectedPlan] = useState<ProPlanId>('annual')
   const fx = useFeedback()
@@ -30,12 +30,12 @@ export default function ProPage() {
     <section className="app-screen active" id="screen-pro" aria-label="Assinatura Studyloom Pro">
       <div className="pro-hero-card">
         <div className="pro-hero-lumi">
-          <img src={auditor.imgPath} alt={auditor.imgAlt} />
+          <img src={asset('/assets/lumi-coach.webp')} alt="Lumi Mentora" />
         </div>
         <div>
           <span className="pro-super-pill">💎 STUDYLOOM PRO</span>
           <h1 style={{ fontSize: '1.55rem', fontWeight: 900, lineHeight: 1.2 }}>
-            Estude sem travar: vidas ilimitadas e a Farda de Auditor da Lumi.
+            Saiba onde você perde ponto e treine isso até a prova.
           </h1>
         </div>
       </div>
@@ -67,9 +67,12 @@ export default function ProPage() {
                 marginTop: 4,
               }}
             >
-              Vidas ilimitadas e Farda de Auditor / Fiscal liberadas.
+              Tudo o que prepara para o dia da prova está em Rumo à Prova.
             </div>
           </div>
+          <button type="button" className="primary-3d-btn" onClick={() => navigate('/prova')}>
+            Ir para Rumo à Prova
+          </button>
           <button type="button" className="pro-cancel-link" onClick={cancel}>
             Cancelar assinatura (simulação)
           </button>

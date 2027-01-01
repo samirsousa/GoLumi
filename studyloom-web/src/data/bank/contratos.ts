@@ -1,0 +1,25 @@
+import { itemsOf } from './item.ts'
+
+const item = itemsOf('contratos')
+
+// Ao incluir questões, acrescente no fim com um id novo. O progresso do aluno é salvo por id.
+export const contratos = [
+  item('ctr-ce-001', 'Gestão de estoques e materiais', 'C', 'na curva ABC, os itens da classe A são poucos e concentram a maior parte do valor do estoque.', 'Por isso recebem controle mais rigoroso.', 'A: poucos e caros.'),
+  item('ctr-ce-002', 'Gestão de estoques e materiais', 'E', 'no método PEPS, a saída do estoque é avaliada pelo custo das últimas unidades compradas.', 'PEPS significa primeiro que entra, primeiro que sai: valem os custos mais antigos.', 'PEPS: sai o mais velho.'),
+  item('ctr-ce-003', 'Gestão de estoques e materiais', 'C', 'o ponto de pedido corresponde ao consumo durante o prazo de reposição somado ao estoque de segurança.', 'É o nível que dispara uma nova compra.', 'Pedido: consumo da espera mais reserva.'),
+  item('ctr-ce-004', 'Gestão de estoques e materiais', 'C', 'com consumo de 20 unidades por dia, entrega em 5 dias e estoque de segurança de 30 unidades, o ponto de pedido é de 130 unidades.', '20 × 5 + 30 = 130.', 'Consumo vezes prazo, mais segurança.'),
+  item('ctr-ce-005', 'Gestão de estoques e materiais', 'E', 'o estoque de segurança serve para aumentar o desconto nas compras em grande volume.', 'Ele protege contra atraso na entrega e variação do consumo.', 'Segurança cobre imprevisto.'),
+  item('ctr-ce-006', 'Gestão de estoques e materiais', 'C', 'o recebimento provisório e a conferência antecedem o aceite definitivo do material.', 'A conferência verifica quantidade e qualidade em relação ao pedido.', 'Recebe, confere, aceita.'),
+  item('ctr-ce-007', 'Gestão de estoques e materiais', 'C', 'o inventário físico compara a contagem dos bens com os registros de controle.', 'As diferenças devem ser apuradas e regularizadas.', 'Inventário: conta e compara.'),
+  item('ctr-ce-008', 'Gestão de estoques e materiais', 'E', 'material permanente é o que perde a identidade física com o uso ou tem duração de até dois anos.', 'Essa é a ideia de material de consumo. O permanente mantém a identidade e dura mais.', 'Consumo acaba, permanente fica.'),
+  item('ctr-ce-009', 'Licitações e contratos', 'C', 'o pregão é obrigatório para a aquisição de bens e serviços comuns.', 'O critério de julgamento pode ser o de menor preço ou o de maior desconto.', 'Comum: pregão.', 'Lei nº 14.133/2021, art. 6º, XLI'),
+  item('ctr-ce-010', 'Licitações e contratos', 'E', 'a tomada de preços e o convite são modalidades previstas na Lei nº 14.133/2021.', 'As modalidades são pregão, concorrência, concurso, leilão e diálogo competitivo.', 'Convite e tomada saíram.', 'Lei nº 14.133/2021, art. 28'),
+  item('ctr-ce-011', 'Licitações e contratos', 'C', 'a inviabilidade de competição torna a licitação inexigível, e não apenas dispensável.', 'Na dispensa, a competição é possível, mas a lei autoriza a contratação direta.', 'Inviável: inexigível.', 'Lei nº 14.133/2021, art. 74'),
+  item('ctr-ce-012', 'Licitações e contratos', 'E', 'o leilão é a modalidade usada para escolher trabalho técnico, científico ou artístico.', 'Essa é a finalidade do concurso. O leilão serve para alienar bens.', 'Leilão vende, concurso escolhe obra.', 'Lei nº 14.133/2021, art. 6º, XXXIX e XL'),
+  item('ctr-ce-013', 'Licitações e contratos', 'C', 'a execução do contrato deve ser acompanhada por um ou mais fiscais designados pela Administração.', 'O fiscal anota as ocorrências e determina o que for necessário para corrigir falhas.', 'Todo contrato tem fiscal.', 'Lei nº 14.133/2021, art. 117'),
+  item('ctr-ce-014', 'Licitações e contratos', 'E', 'o preposto é o servidor do órgão que fiscaliza a empresa contratada.', 'O preposto representa a empresa contratada na execução do contrato.', 'Preposto é da empresa.', 'Lei nº 14.133/2021, art. 118'),
+  item('ctr-ce-015', 'Licitações e contratos', 'C', 'a advertência, a multa, o impedimento de licitar e a declaração de inidoneidade são sanções previstas na lei.', 'A gravidade da infração define a sanção, com defesa garantida.', 'Quatro sanções.', 'Lei nº 14.133/2021, art. 156'),
+  item('ctr-ce-016', 'Licitações e contratos', 'C', 'a multa pode ser aplicada junto com outra sanção administrativa.', 'A lei admite a acumulação da multa com as demais sanções.', 'Multa acompanha.', 'Lei nº 14.133/2021, art. 156, § 7º'),
+  item('ctr-ce-017', 'Licitações e contratos', 'E', 'a Administração não pode alterar unilateralmente o contrato administrativo em nenhuma hipótese.', 'A alteração unilateral é prerrogativa da Administração, nos casos e limites da lei.', 'Há alteração unilateral, com limite.', 'Lei nº 14.133/2021, art. 104, I'),
+  item('ctr-ce-018', 'Licitações e contratos', 'C', 'os serviços contínuos são contratados para manter atividade administrativa decorrente de necessidades permanentes ou prolongadas.', 'A limpeza e a vigilância do órgão são exemplos.', 'Necessidade constante: serviço contínuo.', 'Lei nº 14.133/2021, art. 6º, XV'),
+]

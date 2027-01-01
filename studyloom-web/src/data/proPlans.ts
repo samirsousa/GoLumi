@@ -46,14 +46,14 @@ export interface ProDiff {
 
 // Só o que já funciona no app
 export const proDiffs: ProDiff[] = [
-  { icon: '♾️', label: 'Vidas', free: '5 por vez', pro: 'Ilimitadas' },
-  { icon: '🛡️', label: 'Farda de Auditor', free: 'Bloqueada', pro: 'Inclusa' },
-  { icon: '🚫', label: 'Anúncios', free: 'Exibidos', pro: 'Nenhum' },
+  { icon: '📝', label: 'Simulado completo', free: '1 no total', pro: 'Ilimitados' },
+  { icon: '📈', label: 'Evolução da sua nota', free: 'Só o último', pro: 'Histórico' },
+  { icon: '📊', label: 'Diagnóstico', free: 'Por matéria', pro: 'Por assunto' },
+  { icon: '🎯', label: 'Treino dos pontos fracos', free: 'Não', pro: 'Ilimitado' },
+  { icon: '🎛️', label: 'Montar treino por assunto', free: 'Não', pro: 'Até 30 questões' },
+  { icon: '📖', label: 'Resumo de véspera', free: 'O que já viu', pro: 'Trilha inteira' },
+  { icon: '🏆', label: 'Simulado rápido', free: '1 por dia', pro: 'Ilimitados' },
 ]
 
 // Recursos planejados. Não fazem parte da assinatura enquanto não existirem.
-export const proUpcoming = [
-  'Resumos do edital por IA',
-  'trilha adaptativa',
-  'baterias de nível avançado',
-]
+export const proUpcoming = ['Leis distritais dos impostos do DF', 'Imposto e contabilidade avançados para a Receita Federal']

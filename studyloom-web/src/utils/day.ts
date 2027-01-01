@@ -15,3 +15,14 @@ export function daysBetween(from: string, to: string) {
   const [ty, tm, td] = to.split('-').map(Number)
   return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000)
 }
+
+// Segunda-feira da semana da data
+export function weekStartOf(day: string) {
+  const [y, m, d] = day.split('-').map(Number)
+  return addDays(day, -((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7))
+}
+
+export function addDays(day: string, amount: number) {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + amount)).toISOString().slice(0, 10)
+}

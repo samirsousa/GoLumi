@@ -1,8 +1,8 @@
 // De onde vem o progresso de cada conquista
 export type AchievementProgress =
   | { type: 'streak'; goal: number }
-  // TODO backend: progresso de exemplo até existir histórico de respostas por matéria
-  | { type: 'sample'; current: number; goal: number }
+  // Recorde de acertos seguidos em Direito (useGameStore.bestLawStreak)
+  | { type: 'lawStreak'; goal: number }
 
 export interface Achievement {
   id: string
@@ -17,8 +17,8 @@ export const achievements: Achievement[] = [
     id: 'lei-seca',
     medal: '⚖️',
     title: 'Mestre da Lei Seca',
-    desc: 'Acertou 50 questões seguidas de Direito Constitucional e Administrativo.',
-    progress: { type: 'sample', current: 50, goal: 50 },
+    desc: 'Acerte 50 questões seguidas de Direito.',
+    progress: { type: 'lawStreak', goal: 50 },
   },
   {
     id: '100-dias',

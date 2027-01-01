@@ -11,7 +11,7 @@ Este arquivo é o contexto fixo do projeto. Leia tudo antes de agir e siga o pla
 - Trabalhe uma etapa por vez. Antes de começar cada etapa, faça a análise junto com o dono do projeto: leia a referência do protótipo, apresente o que existe, as opções e uma recomendação, e espere o ok antes de implementar.
 - Durante a execução, informe o que está fazendo a cada passo, para manter a coerência entre o que foi combinado e o que está sendo feito.
 - Ao terminar cada etapa, rode a verificação (seção "Definição de pronto") e mostre o resultado.
-- Git: o repositório é https://github.com/samirsousa/fitloom e a raiz dele é a pasta `Documents\studyloom` (este arquivo, o protótipo e o app). O trabalho em andamento fica na branch `feat/migracao-react`. Faça commit ao fim de cada etapa, mas só faça push ou crie branch quando o dono do projeto pedir. Os commits locais usam o autor configurado no próprio repositório; não altere a configuração global do git.
+- Git: o repositório é https://github.com/samirsousa/GoLumi e a raiz dele é a pasta `Documents\studyloom` (este arquivo, o protótipo e o app). O trabalho em andamento fica na branch `feat/migracao-react`. Faça commit ao fim de cada etapa, mas só faça push ou crie branch quando o dono do projeto pedir. Os commits locais usam o autor configurado no próprio repositório; não altere a configuração global do git.
 - Antes de instalar qualquer dependência nova, pergunte. As dependências aprovadas hoje são `react`, `react-dom`, `react-router-dom`, `zustand` e `@tanstack/react-query`.
 - Antes de uma decisão de produto ou de arquitetura que não esteja neste arquivo, apresente as opções e recomende uma. Não decida sozinho.
 - Nunca altere a pasta do protótipo. Ela é só referência.
@@ -39,7 +39,7 @@ Documents\studyloom\       raiz do repositório git
     styles.css             2.565 linhas
     assets\                imagens da Lumi usadas pelo protótipo
   studyloom-web\           app React (onde se trabalha)
-  studyloom-api\           backend Spring Boot (ainda não existe)
+  studyloom-api\           banco do Supabase (migração e teste das regras de acesso); ainda sem projeto criado
   docs\                    guia-avaliacao.md (como rodar e testar), pendencias.md (o que falta antes do lançamento) e brand\ (artes originais)
   README.md                apresentação curta do repositório
 ```
@@ -58,10 +58,13 @@ src/
     layout/                AppShell, Sidebar, BottomNav, MobileHeader, RightPanel, LumiPushBanner, navItems.ts
     lumi/                  LumiAvatar.tsx
     quiz/                  QuestionCard.tsx
-  data/                    trailNodes.ts, questions.ts, errorNotebook.ts, leagueRivals.ts, community.ts, wardrobe.ts
+  data/bank/               itens de Certo ou Errado por matéria, em linhas compactas (item.ts monta a questão)
+  data/                    trailNodes.ts, questions.ts, errorNotebook.ts, league.ts, reports.ts, wardrobe.ts
   hooks/                   useCountdown.ts, useLeague.ts
   pages/                   uma página por rota (algumas ainda são PlaceholderPage)
-  store/                   useGameStore.ts, useLumiStore.ts, useLumiPush.ts
+  services/                social.ts (dados de outros usuários; vazio até o Supabase)
+  store/                   useGameStore.ts, useLumiStore.ts, useLumiPush.ts, backup.ts
+  utils/                   exam.ts (correção do simulado), diagnosis.ts (sorteios), reminder.ts e outros
 ```
 
 ## Stack e convenções
@@ -74,23 +77,23 @@ src/
 - Um componente por arquivo, nome em PascalCase. Hooks começam com `use`.
 - Navegação por `useNavigate`. Os itens da barra lateral e da inferior são botões, como no protótipo.
 - As telas usam `<section className="app-screen active" id="screen-...">`, porque o CSS esconde `.app-screen` sem `active`.
-- Imagens são servidas de `public/assets`, em WebP, sempre por `asset('/assets/...')` (`src/utils/asset.ts`), que respeita o `base` do Vite. Nunca escreva `/assets/...` direto no código, porque no GitHub Pages o app vive em `/fitloom/`. Imagem nova: 1024 x 1024 na origem, convertida para WebP de 768 px.
+- Imagens são servidas de `public/assets`, em WebP, sempre por `asset('/assets/...')` (`src/utils/asset.ts`), que respeita o `base` do Vite. Nunca escreva `/assets/...` direto no código, porque no GitHub Pages o app vive em `/GoLumi/`. Imagem nova: 1024 x 1024 na origem, convertida para WebP de 768 px.
 - Elemento clicável que não é `<button>`: use `pressable()` de `src/utils/a11y.ts` (foco e Enter/Espaço).
 - Telas novas entram com `React.lazy` em `App.tsx`. Só a Trilha fica no pacote principal.
 
 ## Estado global (`useGameStore`)
 
-Campos: `userName` (padrão "Concurseiro"), `careerId` (rótulo e módulo em `src/data/careers.ts`), `onboardingCompleted`, `streak`, `lastStudyDay`, `hearts`, `totalXp`, `dailyXp`, `dailyXpGoal`, `isPro`, `proPlan`, `theme`, `soundEnabled`, `lastActiveDay`, `chestOpened`, `streakFreezes`, `answeredTotal`, `correctTotal`.
+Campos: `userName` (padrão "Concurseiro"), `careerId` (rótulo e módulo em `src/data/careers.ts`), `onboardingCompleted`, `streak`, `lastStudyDay`, `totalXp`, `weekXp`, `weekStart`, `reports`, `dailyXp`, `dailyXpGoal`, `isPro`, `proPlan`, `theme`, `soundEnabled`, `lastActiveDay`, `chestOpened`, `streakFreezes`, `answeredTotal`, `correctTotal`, `xpQuestionIds`, `reviews`, `topicBest`, `questionStats`, `lastMockDay`, `lawStreak`, `bestLawStreak`, `mockHistory`, `mockDrafts`.
 
-Ações: `toggleTheme`, `toggleSound`, `claimChest`, `addXp`, `spendXp` (retorna `false` se faltar XP), `loseHeart`, `recordAnswer`, `completeBattery`, `refillHeartsWithXp` (recusa com vidas cheias ou no Pro), `buyStreakFreeze` (máximo 1), `activatePro`, `cancelPro`, `completeOnboarding`, `skipOnboarding`, `syncDay` (virada de dia, chamada pelo `AppShell`), `resetProgress`.
+Ações: `toggleTheme`, `toggleSound`, `claimChest`, `spendXp` (retorna `false` se faltar XP), `recordAnswer` (registra a resposta e devolve o XP ganho), `completeBattery`, `buyStreakFreeze` (máximo 1), `activatePro`, `cancelPro`, `completeOnboarding`, `skipOnboarding`, `reportQuestion`, `clearReports`, `saveMockDraft`, `addMockResult`, `syncDay` (virada de dia e de semana, chamada pelo `AppShell`), `resetProgress`.
 
-Persistência: `useGameStore` e `useLumiStore` (que ganhou `reset`) usam o middleware `persist` configurado em `src/store/persistence.ts`, único ponto de acesso ao `localStorage` (chave `studyloom-state-v1`, partes `game` e `lumi`, com versão). Novos campos de dados entram automaticamente. Se o formato mudar, suba `STORAGE_VERSION` e trate em `migrate`.
+Persistência: `useGameStore` e `useLumiStore` (que ganhou `reset`) usam o middleware `persist` configurado em `src/store/persistence.ts`, único ponto de acesso ao `localStorage` (chave `studyloom-state-v1`, partes `game` e `lumi`, com versão). Novos campos de dados entram automaticamente. Campo que não seja número, texto ou booleano também precisa de validação em `CHECKS`, em `src/store/backup.ts`. Se o formato mudar, suba `STORAGE_VERSION` e trate em `migrate`.
 
 `useIntroStore` guarda só o pedido de rever a abertura (`replay`, `close`). `useParticles` expõe `spawn(modo)`, registrado pelo `ParticlesCanvas`.
 
 Efeitos (som, partículas e vibração): use `useFeedback()` (ou `triggerFeedback` fora de componentes) com um evento de `src/hooks/useFeedback.ts`. Não chame `playSound` nem `spawn` direto nas telas.
 
-Constantes exportadas: `HEART_REFILL_COST` e `MAX_HEARTS`. Preços do congelamento (`STREAK_FREEZE_COST`, `MAX_STREAK_FREEZES`) ficam em `src/data/wardrobe.ts`.
+Preços do congelamento (`STREAK_FREEZE_COST`, `MAX_STREAK_FREEZES`) ficam em `src/data/wardrobe.ts`.
 
 ## Avatar da Lumi (`useLumiStore`)
 
@@ -103,12 +106,20 @@ O componente `LumiAvatar` renderiza a Lumi equipada (a moldura fica no pai), já
 ## Regras de negócio já decididas (não reverter)
 
 - Bônus 2x XP: só vale se a resposta correta vier com mais da metade do tempo da questão ainda restante. Depois disso o XP é o normal.
-- Vidas: erro tira uma vida, e o mínimo é 0. Com 0 vidas (e sem Pro), a bateria não inicia. Dá para recarregar por 100 XP. No Pro, as vidas são ilimitadas. Na virada do dia as vidas voltam ao máximo (decisão da Etapa 6, provisória até a recarga por tempo no servidor).
+- Vidas: não há. Errar não interrompe o estudo (Etapa 12).
+- Anúncios: não há (Etapa 12).
+- XP por questão: 10, ou 20 com o bônus 2x. Cada questão dá XP no máximo uma vez por dia (Etapa 9).
+- Trilha: uma matéria é concluída com 60% de acerto (estrelas em 60, 80 e 100%), e vale o melhor resultado. O simulado abre com todas as matérias do concurso concluídas (Etapa 11).
+- Caderno de Erros: toda questão errada entra na lista. Acertos na data marcada levam a próxima revisão para 1, 3 e 7 dias, e o acerto seguinte encerra o ciclo. Errar recomeça (Etapa 9).
+- Bateria de matéria: 6 questões, com prioridade para as menos vistas. Simulado: 24 questões, um por dia no grátis e ilimitado no Pro (Etapa 10).
+- Simulado completo: 1 no total no grátis e ilimitado no Pro. Não depende da Trilha concluída (Etapa 13).
+- Diagnóstico: por matéria no grátis; por assunto e com treino de reforço no Pro (Etapa 10).
+- Dica, macete e base legal só aparecem depois da resposta (Etapa 9).
 - Ofensiva (streak): sobe 1 por dia, no máximo uma vez, quando uma bateria é concluída. Nunca fixa em 15. Se o último dia de estudo foi antes de ontem, volta a 0 ao abrir o app, exceto quando faltou exatamente um dia e há congelamento: ele é consumido e a ofensiva se mantém.
 - Aproveitamento: acertos divididos pelas questões respondidas na sessão. Sem `Math.max(1, ...)`.
 - Baú do Aprovado: só pode ser resgatado uma vez por dia (decisão da Etapa 6), soma 50 XP e aciona o banner da Lumi.
 - Meta diária: o XP do dia volta a 0 na virada do dia.
-- Ranking das ligas: calculado. O usuário entra na lista com o XP do store, a lista é ordenada, e a posição aparece na tela de Ligas e no painel direito. Os 3 primeiros sobem de liga.
+- Ranking das ligas: calculado pelo XP da semana, só com participantes reais (Etapa 12). Os 3 primeiros sobem de liga.
 - XP nunca é vendido por dinheiro. Ele vem só de estudo (questões, baú, metas), porque também é a pontuação do ranking. A monetização da loja no MVP é pelas fantasias exclusivas do Pro. Venda direta de fantasias em reais ou uma moeda comprável separada do XP só será decidida quando houver backend e pagamento.
 - Copy de marketing: não pode haver promessa sem comprovação (por exemplo "Aprovação 3,4x mais rápida"). Também não pode haver nenhuma menção a Duolingo, na tela, no código ou nos comentários.
 
@@ -129,7 +140,7 @@ O componente `LumiAvatar` renderiza a Lumi equipada (a moldura fica no pai), já
 
 ## O que falta no front
 
-O plano do front está completo. Faltam os testes do dono do projeto (som e vibração da Etapa 5, instalação do PWA no celular) e os itens de `docs/pendencias.md`.
+As etapas 0 a 10 estão implementadas. Faltam os testes do dono do projeto (som e vibração da Etapa 5, instalação do PWA no celular) e os itens de `docs/pendencias.md`.
 
 ## Pontos em aberto para debate
 
@@ -341,9 +352,91 @@ Esta etapa exige uma nova dependência, então peça aprovação antes (a sugest
 
 Commit: `feat: PWA`.
 
+### Etapa 9: estudo de verdade (implementada em 31/12/2026)
+
+O dono do projeto delegou as decisões desta etapa. Foco confirmado em concursos públicos.
+
+- 24 questões originais (6 por matéria; 60 a partir da Etapa 10) em `src/data/questions.ts`, sem atribuição a bancas. Os artigos de lei foram conferidos no texto atualizado da Câmara dos Deputados. Falta a revisão de um professor.
+- Baterias pelo endereço: `/quiz?materia=...`, `?modo=revisao` e `?modo=simulado`. Sem parâmetro, abre a próxima matéria.
+- Caderno de Erros real, com revisão espaçada em `src/utils/review.ts`.
+- Trilha, estrelas, cadeado do simulado e conquistas calculados pelo progresso do aluno.
+- Ligas e Comunidade levam o aviso `DemoNote`, porque os participantes são fictícios. Removido na Etapa 12.
+- Mobile: Caderno de Erros na barra inferior; a Comunidade passou para o Perfil.
+- `npm audit fix` dentro das faixas de versão já aprovadas, sem dependência nova.
+
+### Etapa 10: valor do Pro e volume (implementada em 31/12/2026)
+
+- 60 questões originais, 15 por matéria, nas disciplinas comuns a vários editais.
+- `src/utils/diagnosis.ts` calcula o desempenho e sorteia as baterias. `DiagnosisCard` aparece no Perfil. O reforço abre em `/quiz?modo=reforco`.
+- A tela Pro passou a destacar diagnóstico, reforço e simulados. As vidas e a farda continuam no plano.
+- `scripts/exportar-revisao.mjs` gera `docs/revisao-questoes.csv` para conferência. O script não sobrescreve a planilha sem `--sobrescrever`.
+- Os limites do grátis valem só no navegador. O servidor precisa validar tudo antes de haver cobrança.
+
+### Etapa 11: concursos por área (implementada em 31/12/2026)
+
+Pedido do dono do projeto. Prevalece sobre as regras de fantasias e de carreira das etapas anteriores.
+
+- `src/data/careers.ts` tem 4 áreas (`areas`) e 9 concursos (`careers`). A área define o uniforme da Lumi. O concurso define matérias, ordem, formato da prova, situação e o que falta cobrir.
+- O store continua com `careerId`, agora com o id do concurso. `careerById` aceita os ids antigos, que eram de área, e leva ao primeiro concurso dela.
+- Para incluir um concurso: conferir o edital, acrescentar em `careers` e garantir pelo menos 6 questões por matéria no formato da prova.
+- A trilha mostra a situação do concurso e as matérias que ainda não cobre. Nunca apresentar edital previsto como publicado.
+- A Toga é o uniforme de Tribunais, e o Colete Tático (`auditor`), o das Carreiras Policiais. São gratuitos na área. O Pro não libera mais fantasia. O Dino segue por 500 XP.
+- O resultado de uma matéria vale para todos os concursos que a cobram.
+- 153 questões, em 9 matérias (193 em 13 a partir da Etapa 12).
+- Conteúdo sem professor (decisão do dono do projeto): matérias e formato saem só de edital publicado pela banca ou pelo órgão, e a regra cobrada precisa estar no texto oficial da lei em vigor. Cada questão nova é resolvida de novo sem ver o gabarito. Em 31/12/2026, 135 questões passaram por essa segunda resolução sem divergência; as 58 seguintes foram conferidas na lei e relidas sem o gabarito, também sem divergência, mas por quem as escreveu. Não anunciar o conteúdo como revisado por professor.
+- Troca de concurso na abertura e no Perfil (`ContestSwitch`), pela ação `setCareer`.
+- Backend decidido: Supabase. Pagamento: Asaas, com o CNPJ do dono do projeto.
+
+### Etapa 12: pronto para teste (implementada em 31/12/2026)
+
+O dono do projeto delegou as decisões de anúncios e vidas. Prevalece sobre as etapas anteriores.
+
+- Vidas e anúncios removidos. Errar é parte do estudo, e o Pro vende diagnóstico, reforço e simulados ilimitados. Não trazer de volta um limite que interrompa o estudo de matéria.
+- Ligas e Comunidade sem participantes fictícios. As telas leem só de `src/services/social.ts`, por `useQuery`. O ranking usa o XP da semana e abre com 5 participantes (`MIN_LEAGUE_SIZE`). Até lá, a tela mostra a meta da semana (5 vezes a diária). Gastar XP não reduz o XP da semana.
+- Todos começam na Liga Técnico (`src/data/league.ts`).
+- Simulado (`MockExam`, `MockReview`): 24 questões, tempo único, troca de resposta, questão em branco, gabarito só depois da entrega. Com `format: 'true_false'`, cada erro anula um acerto. O percentual que vale para o progresso é acertos sobre o total.
+- `StudyPlan` na Trilha: erros vencidos, matéria do dia, simulado e ritmo até a prova. `examDate` alimenta a contagem regressiva.
+- `ReportError` na questão e `ReportsCard` no Perfil. `ShareResult` compartilha o resultado do simulado.
+- Matérias novas: Trânsito, Direito do Trabalho, Contabilidade e Ética (40 questões).
+
+### Etapa 13: Pro que ajuda na prova (implementada em 31/12/2026)
+
+O dono do projeto pediu para trabalhar em tudo que não dependesse dele e para o Pro ajudar de verdade na prova. Foco de conteúdo na PRF.
+
+- 396 itens de Certo ou Errado em `src/data/bank`, com gabarito equilibrado. Total de 589 questões, 470 delas na PRF, em 12 matérias. Os itens foram respondidos de novo só pelo enunciado, sem divergência, por quem os escreveu. O id de um item nunca muda, porque o progresso é salvo por ele.
+- Tela Rumo à Prova (`/prova`): simulado completo, simulado rápido, evolução, treino montado e link para o Resumo de Véspera (`/resumo`). No mobile, ela ocupou o lugar das Ligas, que foram para o Perfil.
+- `fullExam` em `careers.ts` guarda blocos, notas mínimas e tempo, só de edital conferido. A divisão por matéria dentro do bloco é do Studyloom, e a tela diz isso.
+- `ExamReport` diz se o aluno seria eliminado, quanto os erros custaram e onde há mais pontos a ganhar. Nunca dizer que ele seria aprovado: a nota mínima não garante classificação.
+- Simulado em andamento fica em `mockDrafts` (respostas e tempo) e continua depois de fechar o app.
+- Grátis: 1 simulado completo com o relatório inteiro, último resultado e resumo do que já viu. Pro: tudo ilimitado.
+- Backup em arquivo (`backup.ts`), validado campo a campo. A assinatura não entra no arquivo.
+- Lembrete diário pelo calendário (`reminder.ts`), sem servidor.
+- Nunito e Plus Jakarta Sans servidas de `public/fonts` (licença OFL). O app não chama nenhum outro site ao abrir.
+- `studyloom-api`: tabelas, RLS e função `is_pro()` prontas para o Supabase. O estado enviado pelo navegador não pode valer para ranking nem para liberar o Pro.
+
+### Etapa 14: todos os concursos (implementada em 31/12/2026)
+
+O dono do projeto cobrou atenção igual aos vários concursos. Não priorizar um concurso sem combinar antes.
+
+- 350 questões novas: 248 de cinco alternativas (`src/data/bank/multi-*.ts`, função `choicesOf`) em 11 matérias e 102 itens de Certo ou Errado de Previdenciário, Tributário e Contabilidade. Total de 939. As 350 foram respondidas de novo sem o gabarito, sem divergência, por quem as escreveu.
+- Questões por concurso: PRF 470, SEFAZ DF 305, INSS 286, PF Agente 277, PF Administrativo 211, PC PE 210, Receita 209, TRT 4 184, TJ PB 183.
+- `fullExam` em 7 concursos. O bloco aceita `min` opcional (há edital que cobra só a nota do conjunto) e `weight` (TRT 4: peso 2 nos específicos, 54 de 90 pontos). `MockResult.total` é a nota máxima com os pesos.
+- Receita Federal e SEFAZ DF ficaram sem simulado completo nesta etapa. Resolvido na Etapa 15.
+- A tela da prova diz quais matérias foram trocadas e quantas questões ainda são novas para o aluno.
+- O comentário das questões de cinco alternativas não cita letras. Enunciado não se repete entre questões.
+
+### Etapa 15: simulado completo nos 9 concursos (implementada em 31/12/2026)
+
+- 660 questões novas e 21 matérias novas. Total de 1.599. Respondidas de novo sem o gabarito, por quem as escreveu: 658 bateram, uma era ambígua e foi reescrita, e a outra foi confirmada no texto da lei.
+- Questões por concurso: SEFAZ DF 548, PRF 506, PF Agente 439, Receita 404, INSS 372, PF Administrativo 337, TRT 4 252, PC PE 247, TJ PB 247.
+- Todos os concursos têm `fullExam`, sem matéria trocada. `fixedSplit` indica que o próprio edital define a divisão por matéria. `noZero` lista as matérias que o edital conta como uma disciplina só, para a regra da Receita Federal que elimina quem zera uma disciplina.
+- As leis distritais dos impostos do DF não foram obtidas em fonte oficial. Não escrever questão sobre elas sem o texto. O aviso está em `missing`, na tela do Pro e em `docs/pendencias.md`.
+- Impugnação e recurso voluntário no processo fiscal federal: 20 dias úteis (LC 227/2026). Muito material antigo ainda traz 30 dias.
+- Enunciado não se repete. A Receita segue o edital, com 140 questões e 7 horas.
+
 ## Publicação (GitHub Pages)
 
-- O app é publicado em https://samirsousa.github.io/fitloom/ pelo workflow `.github/workflows/pages.yml`, a cada push na `main` (lint, build, `404.html` para as rotas e deploy).
+- O app é publicado em https://samirsousa.github.io/GoLumi/ pelo workflow `.github/workflows/pages.yml`, a cada push na `main` (lint, build, `404.html` para as rotas e deploy).
 - O `vite.config.ts` lê o `base` da variável `PAGES_BASE` (definida só no workflow). Localmente ela não existe e o app fica na raiz. Essa foi a única mudança autorizada no arquivo (21/10/2026).
 - O roteador usa `basename={import.meta.env.BASE_URL}`. O service worker e o manifest usam caminhos relativos ao local onde são publicados.
 - As ações do workflow são as oficiais do GitHub, fixadas por hash de commit, com permissões mínimas por job. Para atualizar uma ação, troque o hash e o comentário com a versão.
@@ -351,14 +444,13 @@ Commit: `feat: PWA`.
 
 ## Depois do front: backend (Fase 1)
 
-Não comece o backend sem pedido explícito. Quando for a hora, ele vive em `studyloom-api` (Spring Boot 3 com Java 21, PostgreSQL, Flyway, Spring Security com JWT). Ordem sugerida:
+Decidido em 31/12/2026: Supabase (banco PostgreSQL, login e funções no servidor) no lugar do Spring Boot, e Asaas para o pagamento. O dono do projeto já tem CNPJ. Chaves secretas ficam só nos segredos do servidor, nunca no código, no chat ou no navegador. Ordem:
 
-1. Esquema do banco: usuário, questão (com tags de matéria, banca, assunto e dificuldade), tentativa, progresso e ofensiva.
-2. Autenticação (cadastro, login, renovação de token).
-3. Endpoints de questões e de registro de tentativas.
-4. Troca do `persist` local pelas chamadas à API, usando TanStack Query.
-5. Vidas que recarregam por tempo no servidor, ofensiva e XP validados no servidor.
-6. Pagamento real (Pix e cartão) e política de privacidade conforme a LGPD, antes de coletar qualquer dado.
+1. Política de privacidade conforme a LGPD, antes de coletar qualquer dado.
+2. Login e progresso salvo na conta, com regras de acesso por usuário (RLS) em todas as tabelas.
+3. Questões e respostas no servidor, com XP, ofensiva, vidas e limites do grátis validados lá.
+4. Asaas no ambiente de testes (sandbox): Pix e cartão, com o Pro liberado só pelo aviso de pagamento (webhook) recebido no servidor.
+5. Asaas em produção, com cancelamento e reembolso definidos.
 
 ## Definição de pronto (vale para toda etapa)
 

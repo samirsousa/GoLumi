@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { flashcards, weakPoints } from '../data/errorNotebook'
-import AdSlot from '../components/ads/AdSlot'
+import { questionById, topicById } from '../data/questions'
+import { useGameStore } from '../store/useGameStore'
+import { pressable } from '../utils/a11y'
+import { localDay } from '../utils/day'
+import { dueIds } from '../utils/review'
 import { useFeedback } from '../hooks/useFeedback'
 import { asset } from '../utils/asset'
 
@@ -9,6 +13,15 @@ export default function PracticePage() {
   const navigate = useNavigate()
   const [flipped, setFlipped] = useState<Set<string>>(new Set())
   const fx = useFeedback()
+  const reviews = useGameStore((s) => s.reviews)
+  const today = localDay()
+  const dueCount = dueIds(reviews, today).length
+  const errors = Object.entries(reviews)
+    .flatMap(([id, item]) => {
+      const question = questionById(id)
+      return question ? [{ question, due: item.due }] : []
+    })
+    .sort((a, b) => a.due.localeCompare(b.due))
 
   function toggleCard(id: string) {
     fx('tap')
@@ -26,7 +39,7 @@ export default function PracticePage() {
         <div>
           <h1 className="screen-heading">🎯 Caderno de Erros &amp; Lei Seca</h1>
           <p className="screen-sub">
-            Elimine as pegadinhas mais cobradas pelas bancas e memorize artigos-chave
+            Revise o que você errou, no intervalo certo para fixar
           </p>
         </div>
       </div>
@@ -44,26 +57,48 @@ export default function PracticePage() {
               textTransform: 'uppercase',
             }}
           >
-            🦊 Raio-X das Bancas pela Lumi
+            🦊 Revisão com a Lumi
           </div>
           <div style={{ fontSize: '0.96rem', fontWeight: 800, marginTop: 4 }}>
-            "Separei {weakPoints.length} pegadinhas clássicas de prova e {flashcards.length}{' '}
-            flashcards de memorização rápida para você não cair no dia do concurso!"
+            {dueCount > 0
+              ? `"Você tem ${dueCount} ${dueCount === 1 ? 'questão' : 'questões'} para revisar hoje."`
+              : errors.length > 0
+                ? '"Revisão de hoje em dia! As próximas questões voltam na data marcada abaixo."'
+                : '"Quando você errar uma questão, ela aparece aqui e volta em 1, 3 e 7 dias."'}
           </div>
           <button
             type="button"
             className="primary-3d-btn"
             style={{ marginTop: 12, width: 'auto' }}
-            onClick={() => navigate('/quiz', { state: { startIndex: 0 } })}
+            onClick={() => navigate(dueCount > 0 ? '/quiz?modo=revisao' : '/quiz')}
           >
-            ⏱️ Treinar Questões com Cronômetro (2x XP)
+            {dueCount > 0 ? `🎯 Revisar agora (${dueCount})` : '⏱️ Resolver Questões'}
           </button>
         </div>
       </div>
 
+      {errors.length > 0 && (
+        <>
+          <div className="section-block-title">
+            <span>📒 Meus Erros ({errors.length})</span>
+          </div>
+          {errors.map(({ question, due }) => (
+            <details key={question.id} className="review-item">
+              <summary>
+                {topicById(question.topicId).icon} {question.assunto}: {question.question}{' '}
+                <span className="review-due">
+                  {due <= today ? 'Revisar hoje' : `Volta em ${due.split('-').reverse().slice(0, 2).join('/')}`}
+                </span>
+              </summary>
+              <p>{question.explanation}</p>
+            </details>
+          ))}
+        </>
+      )}
+
       <div className="section-block-title">
-        <span>⚠️ Pegadinhas Clássicas de Prova (Revisão)</span>
-        <span style={{ color: 'var(--orange-400)' }}>Alta Incidência</span>
+        <span>⚠️ Pegadinhas Clássicas de Prova</span>
+        <span style={{ color: 'var(--orange-400)' }}>Revisão Rápida</span>
       </div>
 
       {weakPoints.map((wp) => (
@@ -95,7 +130,7 @@ export default function PracticePage() {
             <div
               key={card.id}
               className={`macro-flashcard${isFlipped ? ' flipped' : ''}`}
-              onClick={() => toggleCard(card.id)}
+              {...pressable(() => toggleCard(card.id))}
             >
               {isFlipped ? (
                 <>
@@ -126,8 +161,6 @@ export default function PracticePage() {
           )
         })}
       </div>
-
-      <AdSlot placement="notebook" />
     </section>
   )
 }

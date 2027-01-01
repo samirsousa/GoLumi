@@ -1,0 +1,119 @@
+import { careerQuestions, type Career } from '../data/careers'
+import { topicById, type Question, type TopicId } from '../data/questions'
+
+export interface QuestionStat {
+  seen: number
+  correct: number
+}
+
+export type StatsMap = Record<string, QuestionStat>
+
+export interface SubjectResult {
+  topicId: TopicId
+  assunto: string
+  seen: number
+  correct: number
+  percent: number
+}
+
+const BATTERY_SIZE = 6
+export const MOCK_SIZE = 24
+
+function percent(correct: number, seen: number) {
+  return Math.round((correct / seen) * 100)
+}
+
+// Desempenho por matéria da trilha. Matéria sem resposta vem com percent nulo.
+export function diagnoseTopics(career: Career, stats: StatsMap) {
+  const pool = careerQuestions(career)
+  return career.topics.map((topicId) => {
+    let seen = 0
+    let correct = 0
+    for (const q of pool) {
+      if (q.topicId !== topicId || !stats[q.id]) continue
+      seen += stats[q.id].seen
+      correct += stats[q.id].correct
+    }
+    return { topic: topicById(topicId), seen, percent: seen > 0 ? percent(correct, seen) : null }
+  })
+}
+
+// Desempenho por assunto, do mais fraco ao mais forte. Só entra o que já foi respondido.
+export function diagnoseSubjects(career: Career, stats: StatsMap): SubjectResult[] {
+  const map = new Map<string, SubjectResult>()
+  for (const q of careerQuestions(career)) {
+    const stat = stats[q.id]
+    if (!stat) continue
+    const key = `${q.topicId}|${q.assunto}`
+    const row = map.get(key) ?? { topicId: q.topicId, assunto: q.assunto, seen: 0, correct: 0, percent: 0 }
+    row.seen += stat.seen
+    row.correct += stat.correct
+    row.percent = percent(row.correct, row.seen)
+    map.set(key, row)
+  }
+  return [...map.values()].sort((a, b) => a.percent - b.percent || b.seen - a.seen)
+}
+
+// Sorteia dando prioridade ao que foi menos visto e, no empate, ao que teve menos acertos
+export function pick(pool: Question[], stats: StatsMap, amount: number) {
+  return pool
+    .map((q) => ({ q, seen: stats[q.id]?.seen ?? 0, correct: stats[q.id]?.correct ?? 0, luck: Math.random() }))
+    .sort((a, b) => a.seen - b.seen || a.correct - b.correct || a.luck - b.luck)
+    .slice(0, amount)
+    .map(({ q }) => q)
+}
+
+function shuffle<T>(list: T[]) {
+  return list
+    .map((item) => ({ item, luck: Math.random() }))
+    .sort((a, b) => a.luck - b.luck)
+    .map(({ item }) => item)
+}
+
+export function drawTopicBattery(career: Career, topicId: TopicId, stats: StatsMap) {
+  return pick(careerQuestions(career).filter((q) => q.topicId === topicId), stats, BATTERY_SIZE)
+}
+
+// Treino de reforço: percorre os assuntos com erro, do mais fraco ao mais forte, até completar a bateria
+export function drawReinforcement(career: Career, stats: StatsMap) {
+  const all = careerQuestions(career)
+  const out: Question[] = []
+  for (const s of diagnoseSubjects(career, stats)) {
+    if (s.percent === 100 || out.length >= BATTERY_SIZE) break
+    const pool = all.filter((q) => q.topicId === s.topicId && q.assunto === s.assunto)
+    out.push(...pick(pool, stats, BATTERY_SIZE - out.length))
+  }
+  return out
+}
+
+export type TrainingFilter = 'todas' | 'novas' | 'erradas'
+
+export interface TrainingOptions {
+  topicId: string
+  assunto: string
+  filter: TrainingFilter
+}
+
+// Questões do treino montado pelo aluno. Matéria ou assunto vazio não filtra.
+export function trainingPool(career: Career, stats: StatsMap, { topicId, assunto, filter }: TrainingOptions) {
+  return careerQuestions(career).filter((q) => {
+    if (topicId && q.topicId !== topicId) return false
+    if (assunto && q.assunto !== assunto) return false
+    const stat = stats[q.id]
+    if (filter === 'novas') return !stat
+    if (filter === 'erradas') return !!stat && stat.correct < stat.seen
+    return true
+  })
+}
+
+// Simulado: divide as questões entre as matérias. O que sobra da divisão vai para as primeiras da Trilha.
+export function drawMockExam(career: Career) {
+  const all = careerQuestions(career)
+  const base = Math.floor(MOCK_SIZE / career.topics.length)
+  const extra = MOCK_SIZE % career.topics.length
+  return shuffle(
+    career.topics.flatMap((topicId, i) =>
+      shuffle(all.filter((q) => q.topicId === topicId)).slice(0, base + (i < extra ? 1 : 0)),
+    ),
+  )
+}

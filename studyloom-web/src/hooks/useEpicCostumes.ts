@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import type { EpicCostume } from '../data/wardrobe'
-import { PROMOTION_SLOTS } from '../data/leagueRivals'
-import { useLeague } from './useLeague'
+import { areaById, careerById } from '../data/careers'
 import { triggerFeedback } from './useFeedback'
 import { useGameStore } from '../store/useGameStore'
 import { useLumiStore } from '../store/useLumiStore'
@@ -11,10 +10,9 @@ import { useLumiPush } from '../store/useLumiPush'
 export function useEpicCostumes() {
   const navigate = useNavigate()
   const totalXp = useGameStore((s) => s.totalXp)
-  const isPro = useGameStore((s) => s.isPro)
+  const career = careerById(useGameStore((s) => s.careerId))
   const spendXp = useGameStore((s) => s.spendXp)
   const { activeEpicId, ownedEpics, equipEpic, markEpicOwned } = useLumiStore()
-  const { myRank, xpToPromotion } = useLeague()
   const showPush = useLumiPush((s) => s.show)
 
   function isEquipped(costume: EpicCostume) {
@@ -31,12 +29,9 @@ export function useEpicCostumes() {
         return
       }
       markEpicOwned(costume.id)
-    } else if (unlock.type === 'league' && myRank > PROMOTION_SLOTS) {
-      showPush(`🏆 A Toga de Magistrado é da zona de promoção. Faltam ${xpToPromotion} XP para o top ${PROMOTION_SLOTS} da liga!`)
-      return
-    } else if (unlock.type === 'pro' && !isPro) {
-      showPush('💎 A Farda de Auditor é exclusiva do Studyloom Pro. Conheça os planos!')
-      navigate('/pro')
+    } else if (unlock.type === 'contest' && unlock.areaId !== career.areaId) {
+      showPush(`${areaById(unlock.areaId).icon} Este uniforme é da área ${areaById(unlock.areaId).title}. Escolha um concurso dela no Perfil para usar.`)
+      navigate('/perfil')
       return
     }
 

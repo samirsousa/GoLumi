@@ -6,31 +6,17 @@ import {
   MAX_STREAK_FREEZES,
   STREAK_FREEZE_COST,
 } from '../data/wardrobe'
-import { HEART_REFILL_COST, MAX_HEARTS, useGameStore } from '../store/useGameStore'
+import { useGameStore } from '../store/useGameStore'
 import { useLumiLook } from '../store/useLumiStore'
 import { useLumiPush } from '../store/useLumiPush'
 import { useFeedback } from '../hooks/useFeedback'
 
 export default function ShopPage() {
   const navigate = useNavigate()
-  const { totalXp, hearts, isPro, streakFreezes, refillHeartsWithXp, buyStreakFreeze } =
-    useGameStore()
+  const { totalXp, streakFreezes, buyStreakFreeze } = useGameStore()
   const look = useLumiLook()
   const showPush = useLumiPush((s) => s.show)
   const fx = useFeedback()
-
-  function buyHearts() {
-    if (isPro) {
-      showPush('💎 No Studyloom Pro suas vidas já são ilimitadas!')
-    } else if (hearts >= MAX_HEARTS) {
-      showPush(`❤️ Suas vidas já estão cheias (${MAX_HEARTS}/${MAX_HEARTS}). Guarde o XP para depois!`)
-    } else if (refillHeartsWithXp()) {
-      fx('heartsRefill')
-      showPush(`❤️ Vidas recarregadas (${MAX_HEARTS}/${MAX_HEARTS})! Continue resolvendo questões sem parar!`)
-    } else {
-      showPush(`⚡ Faltam ${HEART_REFILL_COST - totalXp} XP para recarregar as vidas.`)
-    }
-  }
 
   function buyFreeze() {
     if (streakFreezes >= MAX_STREAK_FREEZES) {
@@ -82,7 +68,7 @@ export default function ShopPage() {
       </div>
 
       <div className="section-block-title">
-        <span>👑 Fantasias Épicas da Lumi 3D (XP, Ligas &amp; Studyloom Pro)</span>
+        <span>👑 Fantasias Épicas da Lumi 3D (XP &amp; Concursos)</span>
         <span style={{ color: 'var(--orange-400)' }}> Coleção Especial</span>
       </div>
 
@@ -93,24 +79,7 @@ export default function ShopPage() {
       </div>
 
       <div className="section-block-title">
-        <span>⚡ Power-Ups de Estudo &amp; Vidas Extras</span>
-      </div>
-
-      <div className="shop-item-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div className="shop-item-icon">❤️</div>
-          <div>
-            <div style={{ fontWeight: 900, fontSize: '0.92rem' }}>
-              Recarga Total de Vidas ({MAX_HEARTS}/{MAX_HEARTS})
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              Continue resolvendo baterias sem interrupção
-            </div>
-          </div>
-        </div>
-        <button type="button" className="shop-buy-btn" onClick={buyHearts}>
-          ⚡ {HEART_REFILL_COST} XP
-        </button>
+        <span>⚡ Power-Ups de Estudo</span>
       </div>
 
       <div className="shop-item-card">

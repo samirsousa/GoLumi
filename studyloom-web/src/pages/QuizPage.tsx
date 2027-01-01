@@ -1,64 +1,188 @@
-import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { questions } from '../data/questions'
-import { HEART_REFILL_COST, useGameStore } from '../store/useGameStore'
-import QuestionCard, { type AnswerResult } from '../components/quiz/QuestionCard'
-import AdSlot from '../components/ads/AdSlot'
+import { useCallback, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { careerById } from '../data/careers'
+import { QUESTION_XP, questionById, type Question, type TopicId } from '../data/questions'
+import { canStartFull, canStartMock, nextTopic, PASS_PERCENT } from '../data/trailNodes'
+import { localDay } from '../utils/day'
+import {
+  drawMockExam,
+  drawReinforcement,
+  drawTopicBattery,
+  pick,
+  trainingPool,
+  type TrainingFilter,
+} from '../utils/diagnosis'
+import { drawFullExam, failures, gradeExam, hasPenalty, type MockDraft, type MockResult } from '../utils/exam'
+import ExamReport from '../components/exam/ExamReport'
+import { dueIds } from '../utils/review'
+import { useGameStore } from '../store/useGameStore'
+import QuestionCard from '../components/quiz/QuestionCard'
+import MockExam from '../components/quiz/MockExam'
+import ShareResult from '../components/quiz/ShareResult'
+import MockReview from '../components/quiz/MockReview'
 import { useFeedback } from '../hooks/useFeedback'
 import { asset } from '../utils/asset'
 
+interface Battery {
+  mode: 'topic' | 'review' | 'mock' | 'full' | 'reinforcement' | 'training'
+  topicId?: TopicId
+  questions: Question[]
+  // Simulado retomado de onde parou
+  draft?: MockDraft
+}
+
+const MAX_TRAINING = 30
+
+const FINISHED_LABEL: Record<Battery['mode'], string> = {
+  topic: '🔥 BATERIA CONCLUÍDA',
+  review: '🎯 REVISÃO CONCLUÍDA',
+  mock: '🏆 SIMULADO CONCLUÍDO',
+  full: '📝 SIMULADO COMPLETO CONCLUÍDO',
+  reinforcement: '💪 TREINO DE REFORÇO CONCLUÍDO',
+  training: '🎛️ TREINO CONCLUÍDO',
+}
+
+// Monta a bateria pelo endereço: ?materia=portugues, ?modo=revisao, ?modo=simulado,
+// ?modo=completo, ?modo=reforco (Pro) ou ?modo=treino com matéria, assunto, filtro e n (Pro).
+// Sem parâmetro válido, abre a próxima matéria da Trilha.
+function buildBattery(params: URLSearchParams): Battery {
+  const { careerId, reviews, topicBest, questionStats, isPro, lastMockDay, mockHistory, mockDrafts } =
+    useGameStore.getState()
+  const career = careerById(careerId)
+  const mode = params.get('modo')
+
+  if (mode === 'revisao') {
+    const due = dueIds(reviews, localDay()).flatMap((id) => questionById(id) ?? [])
+    return { mode: 'review', questions: due }
+  }
+  if (mode === 'simulado' || mode === 'completo') {
+    const draft = mode === 'completo' ? mockDrafts.full : mockDrafts.short
+    if (draft?.careerId === career.id) {
+      const questions = draft.ids.flatMap((id) => questionById(id) ?? [])
+      // Uma questão retirada do banco invalida o rascunho
+      if (questions.length === draft.answers.length) {
+        return { mode: mode === 'completo' ? 'full' : 'mock', questions, draft }
+      }
+    }
+  }
+  if (mode === 'completo' && canStartFull(career, { isPro, mockHistory })) {
+    return { mode: 'full', questions: drawFullExam(career, questionStats) }
+  }
+  if (mode === 'simulado' && canStartMock(career, { topicBest, isPro, lastMockDay }, localDay())) {
+    return { mode: 'mock', questions: drawMockExam(career) }
+  }
+  if (mode === 'reforco' && isPro) {
+    const weak = drawReinforcement(career, questionStats)
+    if (weak.length > 0) return { mode: 'reinforcement', questions: weak }
+  }
+  if (mode === 'treino' && isPro) {
+    const pool = trainingPool(career, questionStats, {
+      topicId: params.get('materia') ?? '',
+      assunto: params.get('assunto') ?? '',
+      filter: (params.get('filtro') ?? 'todas') as TrainingFilter,
+    })
+    const amount = Math.min(MAX_TRAINING, Math.max(1, Number(params.get('n')) || 10))
+    if (pool.length > 0) return { mode: 'training', questions: pick(pool, questionStats, amount) }
+  }
+  const asked = career.topics.find((id) => id === params.get('materia'))
+  const topicId = asked ?? nextTopic(career, topicBest) ?? career.topics[0]
+  return { mode: 'topic', topicId, questions: drawTopicBattery(career, topicId, questionStats) }
+}
+
+// Trocar de bateria pelo endereço recomeça a tela do zero
 export default function QuizPage() {
+  const [params] = useSearchParams()
+  return <QuizSession key={params.toString()} params={params} />
+}
+
+function QuizSession({ params }: { params: URLSearchParams }) {
   const navigate = useNavigate()
-  const location = useLocation()
   const fx = useFeedback()
-  const stateIndex = (location.state as { startIndex?: number } | null)?.startIndex ?? 0
-  const startIndex = stateIndex >= 0 && stateIndex < questions.length ? stateIndex : 0
+  const [{ mode, topicId, questions, draft }] = useState(() => buildBattery(params))
 
   const {
-    hearts,
-    isPro,
-    totalXp,
     streak,
-    addXp,
-    loseHeart,
+    xpQuestionIds,
+    reviews,
     recordAnswer,
+    isPro,
     completeBattery,
-    refillHeartsWithXp,
   } = useGameStore()
 
-  const [index, setIndex] = useState(startIndex)
-  const [answeredCurrent, setAnsweredCurrent] = useState(false)
+  const [index, setIndex] = useState(0)
   const [answeredCount, setAnsweredCount] = useState(0)
   const [correctCount, setCorrectCount] = useState(0)
   const [sessionXp, setSessionXp] = useState(0)
   const [finished, setFinished] = useState(false)
+  const [result, setResult] = useState<MockResult | null>(null)
+  const [mockAnswers, setMockAnswers] = useState<(string | null)[]>([])
+  const [career] = useState(() => careerById(useGameStore.getState().careerId))
+  const penalty = hasPenalty(career)
+
+  const isMock = mode === 'mock' || mode === 'full'
+  const kind = mode === 'full' ? 'full' : 'short'
+
+  const saveDraft = useCallback(
+    (answers: (string | null)[], left: number) =>
+      useGameStore
+        .getState()
+        .saveMockDraft(kind, { careerId: career.id, ids: questions.map((q) => q.id), answers, left }),
+    [kind, career, questions],
+  )
 
   const isLast = index === questions.length - 1
-  const outOfHearts = !isPro && hearts === 0
+  // No simulado, questão em branco também conta no total
+  const base = isMock ? questions.length : answeredCount
+  const accuracy = base > 0 ? Math.round((correctCount / base) * 100) : 0
+  const dueCount = dueIds(reviews, localDay()).length
 
-  function handleAnswer(result: AnswerResult) {
-    setAnsweredCurrent(true)
+  function handleAnswer(correct: boolean, xp: number) {
+    const gained = recordAnswer(questions[index], correct, xp)
     setAnsweredCount((c) => c + 1)
-    recordAnswer(result.correct)
-    fx(result.correct ? (result.fast ? 'bonus' : 'correct') : 'wrong')
-    if (result.correct) {
+    fx(correct ? (gained > QUESTION_XP ? 'bonus' : 'correct') : 'wrong')
+    if (correct) {
       setCorrectCount((c) => c + 1)
-      setSessionXp((x) => x + result.gainedXp)
-      addXp(result.gainedXp)
-    } else {
-      loseHeart()
+      setSessionXp((x) => x + gained)
     }
+    return gained
   }
 
   function handleNext() {
-    setAnsweredCurrent(false)
     if (isLast) {
-      completeBattery()
+      completeBattery({ topicId, percent: accuracy })
       setFinished(true)
-      fx('batteryComplete')
+      fx(accuracy >= PASS_PERCENT ? 'batteryComplete' : 'tap')
     } else {
       setIndex((i) => i + 1)
     }
+  }
+
+  // Na prova completa, vale a nota mínima do edital, e não o percentual de acertos
+  function examPassed(graded: MockResult, percent: number) {
+    return graded.full ? failures(career, graded).length === 0 : percent >= PASS_PERCENT
+  }
+
+  // Entrega do simulado: registra só o que foi respondido
+  function finishMock(answers: (string | null)[]) {
+    const graded = gradeExam(career, questions, answers, mode === 'full', localDay())
+    const { correct } = graded
+    let xp = 0
+    questions.forEach((q, i) => {
+      if (answers[i] === null) return
+      xp += recordAnswer(q, answers[i] === q.answer, QUESTION_XP)
+    })
+    const percent = Math.round((correct / questions.length) * 100)
+    setMockAnswers(answers)
+    setAnsweredCount(answers.filter((a) => a !== null).length)
+    setCorrectCount(correct)
+    setSessionXp(xp)
+    // Só o simulado rápido conta para o limite de um por dia
+    completeBattery({ percent, mock: mode === 'mock' })
+    useGameStore.getState().addMockResult(graded)
+    useGameStore.getState().saveMockDraft(kind, null)
+    setResult(graded)
+    setFinished(true)
+    fx(examPassed(graded, percent) ? 'batteryComplete' : 'tap')
   }
 
   const topBar = (
@@ -73,8 +197,8 @@ export default function QuizPage() {
         ✕
       </button>
       <div className="stories-segments">
-        {questions.map((q, i) => {
-          const state = i < index || (finished && i <= index) ? ' completed' : i === index ? ' active' : ''
+        {mode !== 'full' && questions.map((q, i) => {
+          const state = i < index || (finished && (isMock || i <= index)) ? ' completed' : i === index ? ' active' : ''
           return (
             <div key={q.id} className={`story-segment${state}`}>
               <div className="story-segment-fill" />
@@ -85,17 +209,49 @@ export default function QuizPage() {
     </div>
   )
 
+  if (questions.length === 0) {
+    return (
+      <section className="app-screen active" id="screen-quiz" aria-label="Nenhum erro para revisar">
+        <article className="story-quiz-card" style={{ alignItems: 'center', textAlign: 'center' }}>
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 900 }}>Nenhum erro para revisar hoje</h2>
+          <button type="button" className="primary-3d-btn" onClick={() => navigate('/')}>
+            Voltar para a Trilha
+          </button>
+        </article>
+      </section>
+    )
+  }
+
   if (finished) {
-    const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0
+    const passed = result ? examPassed(result, accuracy) : accuracy >= PASS_PERCENT
+    let summary = 'Bom aproveitamento. Continue assim na próxima bateria.'
+    if (mode === 'topic') {
+      summary = passed
+        ? 'Matéria concluída na Trilha. Refaça quando quiser para melhorar as estrelas.'
+        : `Você precisa de ${PASS_PERCENT}% para concluir a matéria. Revise os erros e tente de novo.`
+    } else if (mode === 'review') {
+      summary = 'O que você acertou volta daqui a alguns dias. O que errou continua na lista de hoje.'
+    } else if (mode === 'reinforcement' || mode === 'training') {
+      summary = 'Seu diagnóstico já foi atualizado com as respostas deste treino.'
+    } else if (mode === 'full') {
+      summary = passed
+        ? 'Você passou das notas mínimas. Agora o trabalho é subir a nota.'
+        : 'Veja abaixo o que eliminaria você e por onde começar a recuperar pontos.'
+    } else if (!passed) {
+      summary = 'O simulado mostrou o que falta reforçar. Comece pelos erros desta bateria.'
+    }
     return (
       <section className="app-screen active" id="screen-quiz" aria-label="Bateria concluída">
         {topBar}
         <div className="lesson-complete-modal visible">
           <div className="celebrate-lumi-box">
-            <img src={asset('/assets/lumi-celebrate.webp')} alt="Lumi comemorando" />
+            <img
+              src={asset(passed ? '/assets/lumi-celebrate.webp' : '/assets/lumi-coach.webp')}
+              alt={passed ? 'Lumi comemorando' : 'Lumi orientando a revisão'}
+            />
           </div>
-          <span className="story-pillar-badge workout">🔥 BATERIA DE EDITAL CONCLUÍDA!</span>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 900 }}>Mais perto da nomeação!</h2>
+          <span className="story-pillar-badge workout">{FINISHED_LABEL[mode]}</span>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 900 }}>{passed ? 'Bom trabalho!' : 'Hora de revisar'}</h2>
           <p
             style={{
               fontSize: '0.88rem',
@@ -104,7 +260,7 @@ export default function QuizPage() {
               fontWeight: 600,
             }}
           >
-            Suas respostas foram registradas. Veja como foi o seu desempenho nesta bateria.
+            {summary}
           </p>
 
           <div className="reward-stats-grid">
@@ -122,48 +278,63 @@ export default function QuizPage() {
             </div>
           </div>
 
+          {result && (
+            <p className="mock-score">
+              {correctCount} certas • {answeredCount - correctCount} erradas • {questions.length - answeredCount} em
+              branco
+              <strong>
+                Nota: {result.score} de {result.total}
+                {penalty && ' (cada erro anulou um acerto)'}
+              </strong>
+            </p>
+          )}
+
+          {result && (mode === 'full' || isPro) && <ExamReport result={result} />}
+
+          {dueCount > 0 && mode !== 'review' && (
+            <button type="button" className="primary-3d-btn" onClick={() => navigate('/quiz?modo=revisao')}>
+              Revisar meus erros ({dueCount})
+            </button>
+          )}
           <button type="button" className="primary-3d-btn emerald" onClick={() => navigate('/')}>
             Voltar para a Trilha do Edital 🏆
           </button>
 
-          <AdSlot placement="battery-complete" />
+          {isMock && (
+            <>
+              <ShareResult
+                text={`Acertei ${correctCount} de ${questions.length} no simulado ${career.label} do Studyloom.`}
+              />
+              <MockReview questions={questions} answers={mockAnswers} />
+            </>
+          )}
         </div>
       </section>
     )
   }
 
-  if (outOfHearts && !answeredCurrent) {
+  if (isMock) {
     return (
-      <section className="app-screen active" id="screen-quiz" aria-label="Sem vidas">
-        {topBar}
-        <article
-          className="story-quiz-card"
-          style={{ alignItems: 'center', textAlign: 'center' }}
-        >
-          <span className="story-pillar-badge workout">💔 SEM VIDAS</span>
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 900 }}>Suas vidas acabaram</h2>
-          <p style={{ color: 'var(--text-secondary)', fontWeight: 600, maxWidth: 380 }}>
-            Recarregue as vidas com XP para continuar a bateria, ou volte para a trilha.
-          </p>
-          <button
-            type="button"
-            className="primary-3d-btn"
-            disabled={totalXp < HEART_REFILL_COST}
-            onClick={() => refillHeartsWithXp()}
-          >
-            Recarregar vidas ({HEART_REFILL_COST} XP)
-          </button>
-          <button type="button" className="primary-3d-btn emerald" onClick={() => navigate('/')}>
-            Voltar para a Trilha
-          </button>
-        </article>
+      <section className="app-screen active" id="screen-quiz" aria-label="Simulado">
+        <MockExam
+          questions={questions}
+          penalty={penalty}
+          initialAnswers={draft?.answers ?? questions.map(() => null)}
+          seconds={
+            draft?.left ??
+            (mode === 'full' && career.fullExam
+              ? career.fullExam.minutes * 60
+              : questions.reduce((sum, q) => sum + q.timeLimit, 0))
+          }
+          onSave={saveDraft}
+          onFinish={finishMock}
+        />
       </section>
     )
   }
 
-  let nextLabel = 'Próxima Questão da Bateria ➔'
+  let nextLabel = 'Próxima Questão ➔'
   if (isLast) nextLabel = 'Concluir Bateria & Ver Desempenho 🏆'
-  else if (outOfHearts) nextLabel = 'Você ficou sem vidas ➔'
 
   return (
     <section className="app-screen active" id="screen-quiz" aria-label="Bateria de questões">
@@ -174,6 +345,7 @@ export default function QuizPage() {
         index={index}
         total={questions.length}
         nextLabel={nextLabel}
+        xpAvailable={!xpQuestionIds.includes(questions[index].id)}
         onAnswer={handleAnswer}
         onNext={handleNext}
       />

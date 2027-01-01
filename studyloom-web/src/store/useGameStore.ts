@@ -4,25 +4,30 @@ import { MAX_STREAK_FREEZES, STREAK_FREEZE_COST } from '../data/wardrobe'
 import type { ProPlanId } from '../data/proPlans'
 import { DEFAULT_CAREER_ID, type CareerId } from '../data/careers'
 import { DEFAULT_DAILY_XP_GOAL } from '../data/dailyGoals'
-import { daysBetween, localDay, yesterday } from '../utils/day'
+import type { StatsMap } from '../utils/diagnosis'
+import { MAX_HISTORY, type MockDraft, type MockDrafts, type MockKind, type MockResult } from '../utils/exam'
+import { nextReviews, type ReviewMap } from '../utils/review'
+import type { TopicBest } from '../data/trailNodes'
+import { topicById, type Question, type TopicId } from '../data/questions'
+import type { QuestionReport } from '../data/reports'
+import { daysBetween, localDay, weekStartOf, yesterday } from '../utils/day'
 import { persistOptions } from './persistence'
 
 export type Theme = 'dark' | 'light'
 
-export const HEART_REFILL_COST = 100
-export const MAX_HEARTS = 5
-
-interface GameData {
+export interface GameData {
   userName: string
   // Carreira-alvo escolhida no onboarding. Rótulo e módulo vêm de src/data/careers.ts.
   careerId: CareerId
   onboardingCompleted: boolean
   streak: number
   lastStudyDay: string | null
-  // Último dia em que o app foi aberto, para as renovações diárias (meta, baú, vidas)
+  // Último dia em que o app foi aberto, para as renovações diárias (meta e baú)
   lastActiveDay: string | null
-  hearts: number
   totalXp: number
+  // XP ganho desde weekStart (segunda-feira). Compras não descontam. É a pontuação da liga.
+  weekXp: number
+  weekStart: string | null
   dailyXp: number
   dailyXpGoal: number
   isPro: boolean
@@ -36,22 +41,45 @@ interface GameData {
   // Histórico de respostas para a taxa de acerto do Perfil
   answeredTotal: number
   correctTotal: number
+  // Questões que já deram XP hoje. Repetir a mesma questão no dia não soma de novo.
+  xpQuestionIds: string[]
+  // Caderno de Erros: questões erradas e a data da próxima revisão
+  reviews: ReviewMap
+  // Histórico por questão, base do diagnóstico e do sorteio das baterias
+  questionStats: StatsMap
+  // Dia do último simulado concluído. Sem o Pro, é um por dia.
+  lastMockDay: string | null
+  // Simulados entregues, do mais antigo ao mais novo
+  mockHistory: MockResult[]
+  // Simulados em andamento
+  mockDrafts: MockDrafts
+  // Melhor aproveitamento (0 a 100) em cada matéria da Trilha
+  topicBest: TopicBest
+  // Sequência atual e recorde de acertos seguidos em Direito
+  lawStreak: number
+  bestLawStreak: number
+  // Avisos de erro em questões, guardados até existir servidor
+  reports: QuestionReport[]
 }
 
 interface GameActions {
   toggleTheme: () => void
   toggleSound: () => void
   claimChest: () => boolean
-  addXp: (amount: number) => void
   spendXp: (amount: number) => boolean
-  loseHeart: () => void
-  recordAnswer: (correct: boolean) => void
-  completeBattery: () => void
-  refillHeartsWithXp: () => boolean
+  // Registra a resposta e devolve o XP ganho
+  recordAnswer: (question: Question, correct: boolean, xp: number) => number
+  // topicId só vem nas baterias da Trilha; revisão e simulado contam para a ofensiva
+  completeBattery: (result?: { topicId?: TopicId; percent: number; mock?: boolean }) => void
+  saveMockDraft: (kind: MockKind, draft: MockDraft | null) => void
+  addMockResult: (result: MockResult) => void
+  reportQuestion: (questionId: string, reason: string, note: string) => void
+  clearReports: () => void
   buyStreakFreeze: () => boolean
   activatePro: (plan: ProPlanId) => void
   cancelPro: () => void
   completeOnboarding: (data: { userName: string; careerId: CareerId; dailyXpGoal: number }) => void
+  setCareer: (id: CareerId) => void
   skipOnboarding: () => void
   // Renovações da virada do dia. Retorna true quando um congelamento salvou a ofensiva.
   syncDay: () => boolean
@@ -61,15 +89,16 @@ interface GameActions {
 type GameState = GameData & GameActions
 
 // Usuário novo começa do zero. Na Fase 1 isso passa a vir do backend.
-const initialGameData: GameData = {
+export const initialGameData: GameData = {
   userName: 'Concurseiro',
   careerId: DEFAULT_CAREER_ID,
   onboardingCompleted: false,
   streak: 0,
   lastStudyDay: null,
   lastActiveDay: null,
-  hearts: MAX_HEARTS,
   totalXp: 0,
+  weekXp: 0,
+  weekStart: null,
   dailyXp: 0,
   dailyXpGoal: DEFAULT_DAILY_XP_GOAL,
   isPro: false,
@@ -80,6 +109,16 @@ const initialGameData: GameData = {
   streakFreezes: 0,
   answeredTotal: 0,
   correctTotal: 0,
+  xpQuestionIds: [],
+  reviews: {},
+  questionStats: {},
+  lastMockDay: null,
+  mockHistory: [],
+  mockDrafts: {},
+  topicBest: {},
+  lawStreak: 0,
+  bestLawStreak: 0,
+  reports: [],
 }
 
 export const useGameStore = create<GameState>()(
@@ -97,48 +136,60 @@ export const useGameStore = create<GameState>()(
         set((s) => ({
           chestOpened: true,
           totalXp: s.totalXp + 50,
+          weekXp: s.weekXp + 50,
           dailyXp: Math.min(s.dailyXpGoal, s.dailyXp + 15),
         }))
         return true
       },
 
-      addXp: (amount) =>
-        set((s) => ({
-          totalXp: s.totalXp + amount,
-          dailyXp: Math.min(s.dailyXpGoal, s.dailyXp + amount),
-        })),
-
-      // Compras com XP. Reduz o total e, portanto, a posição na liga.
+      // Compras com XP. Reduz o total, mas não o XP da semana.
       spendXp: (amount) => {
         if (get().totalXp < amount) return false
         set((s) => ({ totalXp: s.totalXp - amount }))
         return true
       },
 
-      loseHeart: () =>
-        set((s) => (s.isPro ? s : { hearts: Math.max(0, s.hearts - 1) })),
-
-      recordAnswer: (correct) =>
-        set((s) => ({
+      recordAnswer: (question, correct, xp) => {
+        const s = get()
+        const gained = correct && !s.xpQuestionIds.includes(question.id) ? xp : 0
+        const stat = s.questionStats[question.id] ?? { seen: 0, correct: 0 }
+        const isLaw = topicById(question.topicId).isLaw
+        const lawStreak = isLaw ? (correct ? s.lawStreak + 1 : 0) : s.lawStreak
+        set({
           answeredTotal: s.answeredTotal + 1,
           correctTotal: s.correctTotal + (correct ? 1 : 0),
-        })),
+          totalXp: s.totalXp + gained,
+          weekXp: s.weekXp + gained,
+          dailyXp: Math.min(s.dailyXpGoal, s.dailyXp + gained),
+          xpQuestionIds: gained > 0 ? [...s.xpQuestionIds, question.id] : s.xpQuestionIds,
+          questionStats: {
+            ...s.questionStats,
+            [question.id]: { seen: stat.seen + 1, correct: stat.correct + (correct ? 1 : 0) },
+          },
+          reviews: nextReviews(s.reviews, question.id, correct, localDay()),
+          lawStreak,
+          bestLawStreak: Math.max(s.bestLawStreak, lawStreak),
+        })
+        return gained
+      },
 
       // A ofensiva sobe no máximo uma vez por dia
-      completeBattery: () =>
+      completeBattery: (result) =>
         set((s) => {
           const today = localDay()
-          if (s.lastStudyDay === today) return s
-          return { streak: s.streak + 1, lastStudyDay: today }
+          const patch: Partial<GameData> = {}
+          if (result?.mock) patch.lastMockDay = today
+          if (result?.topicId) {
+            const best = Math.max(s.topicBest[result.topicId] ?? 0, result.percent)
+            patch.topicBest = { ...s.topicBest, [result.topicId]: best }
+          }
+          if (s.lastStudyDay !== today) Object.assign(patch, { streak: s.streak + 1, lastStudyDay: today })
+          return patch
         }),
 
-      refillHeartsWithXp: () => {
-        const { isPro, hearts, spendXp } = get()
-        if (isPro || hearts >= MAX_HEARTS) return false
-        if (!spendXp(HEART_REFILL_COST)) return false
-        set({ hearts: MAX_HEARTS })
-        return true
-      },
+      saveMockDraft: (kind, draft) =>
+        set((s) => ({ mockDrafts: { ...s.mockDrafts, [kind]: draft ?? undefined } })),
+      addMockResult: (result) => set((s) => ({ mockHistory: [...s.mockHistory, result].slice(-MAX_HISTORY) })),
 
       // O congelamento é consumido em syncDay, quando falta exatamente um dia de estudo
       buyStreakFreeze: () => {
@@ -162,6 +213,10 @@ export const useGameStore = create<GameState>()(
           dailyXp: Math.min(s.dailyXp, dailyXpGoal),
           onboardingCompleted: true,
         })),
+      setCareer: (id) => set({ careerId: id }),
+      reportQuestion: (questionId, reason, note) =>
+        set((s) => ({ reports: [...s.reports, { questionId, reason, note, day: localDay() }] })),
+      clearReports: () => set({ reports: [] }),
       skipOnboarding: () => set({ onboardingCompleted: true }),
 
       syncDay: () => {
@@ -170,11 +225,13 @@ export const useGameStore = create<GameState>()(
         const patch: Partial<GameData> = {}
         let freezeUsed = false
 
-        // Novo dia: meta diária zera, baú renova e vidas recarregam.
-        // TODO backend: vidas recarregadas por tempo no servidor.
+        // Novo dia: meta diária zera e baú renova
         if (s.lastActiveDay !== today) {
-          Object.assign(patch, { lastActiveDay: today, dailyXp: 0, chestOpened: false, hearts: MAX_HEARTS })
+          Object.assign(patch, { lastActiveDay: today, dailyXp: 0, chestOpened: false, xpQuestionIds: [] })
         }
+
+        const weekStart = weekStartOf(today)
+        if (s.weekStart !== weekStart) Object.assign(patch, { weekStart, weekXp: 0 })
 
         // Ofensiva: hoje ou ontem mantém; faltou um dia, o congelamento salva; mais que isso, zera
         if (s.lastStudyDay && s.streak > 0) {
