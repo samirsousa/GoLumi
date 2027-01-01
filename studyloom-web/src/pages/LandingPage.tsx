@@ -78,13 +78,21 @@ function Phone({ img, alt, lazy = false }: { img: string; alt: string; lazy?: bo
 // Página de apresentação: a primeira tela de quem chega, e também em /conhecer
 export default function LandingPage() {
   const completed = useGameStore((s) => s.onboardingCompleted)
+  const markSeen = useGameStore((s) => s.markLandingSeen)
   const openIntro = useIntroStore((s) => s.replay)
   const [careerId, setCareerId] = useState<CareerId>('prf-policial')
   const annual = proPlans.find((p) => p.id === 'annual')!
   const monthly = proPlans.find((p) => p.id === 'monthly')!
 
+  // Sai da apresentação: abre a escolha do concurso ou, para quem já estuda, a Trilha
+  function enter(id?: CareerId) {
+    markSeen()
+    if (!completed) openIntro(id)
+    else if (id) changeContest(id)
+  }
+
   const start = (className: string) => (
-    <Link to="/" className={className} onClick={completed ? undefined : () => openIntro()}>
+    <Link to="/" className={className} onClick={() => enter()}>
       {completed ? 'Abrir minha trilha' : 'Começar grátis'}
     </Link>
   )
@@ -130,7 +138,7 @@ export default function LandingPage() {
                   <ul>
                     {careersByArea(area.id).map((c) => (
                       <li key={c.id}>
-                        <Link to="/" onClick={() => (completed ? changeContest(c.id) : openIntro(c.id))}>
+                        <Link to="/" onClick={() => enter(c.id)}>
                           <span>
                             <strong>{c.title}</strong>
                             <small>{c.status}</small>

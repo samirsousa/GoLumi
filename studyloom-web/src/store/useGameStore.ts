@@ -20,6 +20,8 @@ export interface GameData {
   // Carreira-alvo escolhida no onboarding. Rótulo e módulo vêm de src/data/careers.ts.
   careerId: CareerId
   onboardingCompleted: boolean
+  // A apresentação aparece uma vez para cada pessoa, inclusive para quem já usava o app
+  landingSeen: boolean
   streak: number
   lastStudyDay: string | null
   // Último dia em que o app foi aberto, para as renovações diárias (meta e baú)
@@ -84,6 +86,7 @@ interface GameActions {
   completeOnboarding: (data: { userName: string; careerId: CareerId; dailyXpGoal: number }) => void
   setCareer: (id: CareerId) => void
   skipOnboarding: () => void
+  markLandingSeen: () => void
   // Renovações da virada do dia. Retorna true quando um congelamento salvou a ofensiva.
   syncDay: () => boolean
   resetProgress: () => void
@@ -96,6 +99,7 @@ export const initialGameData: GameData = {
   userName: 'Concurseiro',
   careerId: DEFAULT_CAREER_ID,
   onboardingCompleted: false,
+  landingSeen: false,
   streak: 0,
   lastStudyDay: null,
   lastActiveDay: null,
@@ -228,6 +232,7 @@ export const useGameStore = create<GameState>()(
         set((s) => ({ reports: [...s.reports, { questionId, reason, note, day: localDay() }] })),
       clearReports: () => set({ reports: [] }),
       skipOnboarding: () => set({ onboardingCompleted: true }),
+      markLandingSeen: () => set({ landingSeen: true }),
 
       syncDay: () => {
         const s = get()

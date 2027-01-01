@@ -53,6 +53,7 @@ export default function ProfilePage() {
     { icon: 'shirt', label: 'Mudar o visual da Lumi', go: () => navigate('/loja') },
     { icon: 'trophy', label: 'Ligas e meta da semana', go: () => navigate('/ligas') },
     { icon: 'users', label: 'Comunidade', go: () => navigate('/comunidade') },
+    { icon: 'route', label: 'Conhecer o GoLumi', go: () => navigate('/conhecer') },
     {
       icon: 'replay',
       label: 'Rever a abertura',

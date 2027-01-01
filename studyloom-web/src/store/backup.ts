@@ -9,7 +9,7 @@ const FORMAT = 'studyloom-backup'
 export const MAX_BACKUP_BYTES = 2_000_000
 
 // O arquivo não carrega a assinatura. Tema e som são preferências do aparelho.
-const SKIP = ['isPro', 'proPlan', 'theme', 'soundEnabled']
+const SKIP = ['landingSeen', 'isPro', 'proPlan', 'theme', 'soundEnabled']
 
 type Obj = Record<string, unknown>
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v)

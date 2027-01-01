@@ -1,5 +1,5 @@
 import { Suspense, useEffect } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useGameStore } from '../../store/useGameStore'
 import { useLumiPush } from '../../store/useLumiPush'
 import MobileHeader from './MobileHeader'
@@ -16,6 +16,8 @@ import { unlockAudio } from '../../hooks/useSound'
 export default function AppShell() {
   const theme = useGameStore((s) => s.theme)
   const completed = useGameStore((s) => s.onboardingCompleted)
+  const landingSeen = useGameStore((s) => s.landingSeen)
+  const { pathname } = useLocation()
   const introOpen = useIntroStore((s) => s.replayOpen)
 
   useEffect(() => {
@@ -50,8 +52,9 @@ export default function AppShell() {
     }
   }, [])
 
-  // Quem chega pela primeira vez vê a apresentação. O botão dela abre a escolha do concurso.
-  if (!completed && !introOpen) return <LandingPage />
+  // Quem chega pela primeira vez vê a apresentação. Quem já usava o app a vê uma vez, ao abrir a Trilha.
+  const showLanding = !completed || (!landingSeen && pathname === '/')
+  if (showLanding && !introOpen) return <LandingPage />
 
   return (
     <>
