@@ -25,7 +25,7 @@ export default function LumiPushBanner() {
       </div>
       <div className="push-content">
         <div className="push-meta">
-          <span>🦊 LUMI • STUDYLOOM CONCURSOS</span>
+          <span>🦊 LUMI • GOLUMI CONCURSOS</span>
           <span>🔥 {streak} DIAS</span>
         </div>
         <p className="push-text">{message}</p>

@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/layout/AppShell'
 import TrailPage from './pages/TrailPage'
@@ -14,24 +14,29 @@ const ExamPage = lazy(() => import('./pages/ExamPage'))
 const PastExamsPage = lazy(() => import('./pages/PastExamsPage'))
 const SummaryPage = lazy(() => import('./pages/SummaryPage'))
 const QuizPage = lazy(() => import('./pages/QuizPage'))
+const LegalPage = lazy(() => import('./pages/LegalPage'))
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<AppShell />}>
-        <Route index element={<TrailPage />} />
-        <Route path="erros" element={<PracticePage />} />
-        <Route path="ligas" element={<LeaguesPage />} />
-        <Route path="comunidade" element={<SocialPage />} />
-        <Route path="loja" element={<ShopPage />} />
-        <Route path="pro" element={<ProPage />} />
-        <Route path="perfil" element={<ProfilePage />} />
-        <Route path="prova" element={<ExamPage />} />
-        <Route path="provas" element={<PastExamsPage />} />
-        <Route path="resumo" element={<SummaryPage />} />
-        <Route path="quiz" element={<QuizPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="termos" element={<LegalPage kind="terms" />} />
+        <Route path="privacidade" element={<LegalPage kind="privacy" />} />
+        <Route element={<AppShell />}>
+          <Route index element={<TrailPage />} />
+          <Route path="erros" element={<PracticePage />} />
+          <Route path="ligas" element={<LeaguesPage />} />
+          <Route path="comunidade" element={<SocialPage />} />
+          <Route path="loja" element={<ShopPage />} />
+          <Route path="pro" element={<ProPage />} />
+          <Route path="perfil" element={<ProfilePage />} />
+          <Route path="prova" element={<ExamPage />} />
+          <Route path="provas" element={<PastExamsPage />} />
+          <Route path="resumo" element={<SummaryPage />} />
+          <Route path="quiz" element={<QuizPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </Suspense>
   )
 }

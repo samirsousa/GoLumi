@@ -16,7 +16,7 @@ export interface PastExam {
   minTotal: number
   // O edital fixa o mínimo em acertos, sem descontar os erros, e tira as anuladas da conta
   minByHits?: boolean
-  // Último item de cada matéria. Divisão do Studyloom, pela leitura do caderno.
+  // Último item de cada matéria. Divisão do GoLumi, pela leitura do caderno.
   topics: [number, TopicId | 'outras'][]
   // Gabarito definitivo. X é item anulado.
   key: string

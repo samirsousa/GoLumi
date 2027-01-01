@@ -28,13 +28,13 @@ export default function ProPage() {
   const activePlan = proPlans.find((p) => p.id === proPlan)
 
   return (
-    <section className="app-screen active" id="screen-pro" aria-label="Assinatura Studyloom Pro">
+    <section className="app-screen active" id="screen-pro" aria-label="Assinatura GoLumi Pro">
       <div className="pro-hero-card">
         <div className="pro-hero-lumi">
           <img src={asset('/assets/lumi-coach.webp')} alt="Lumi Mentora" />
         </div>
         <div>
-          <span className="pro-super-pill">💎 STUDYLOOM PRO</span>
+          <span className="pro-super-pill">💎 GOLUMI PRO</span>
           <h1 style={{ fontSize: '1.55rem', fontWeight: 900, lineHeight: 1.2 }}>
             Saiba onde você perde ponto e treine isso até a prova.
           </h1>
@@ -64,7 +64,7 @@ export default function ProPage() {
       {isPro ? (
         <>
           <div className="pro-active-card">
-            ✅ Studyloom Pro ativo{activePlan && ` • ${activePlan.label}`}
+            ✅ GoLumi Pro ativo{activePlan && ` • ${activePlan.label}`}
             <div
               style={{
                 fontSize: '0.78rem',

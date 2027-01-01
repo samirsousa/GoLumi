@@ -15,7 +15,7 @@ export function useProSubscription() {
   function subscribe(plan: ProPlanId) {
     activatePro(plan)
     triggerFeedback('proActivated')
-    showPush('💎 Bem-vindo ao Studyloom Pro! Comece por Rumo à Prova: simulados, evolução e treino montado estão lá.')
+    showPush('💎 Bem-vindo ao GoLumi Pro! Comece por Rumo à Prova: simulados, evolução e treino montado estão lá.')
   }
 
   function cancel() {

@@ -140,7 +140,7 @@ export default function PastReport({ exam, result }: { exam: PastExam; result: P
         ))}
       </div>
       <p className="diagnosis-detail">
-        Gabarito definitivo publicado pela banca ({exam.board}). A divisão por matéria é do Studyloom.
+        Gabarito definitivo publicado pela banca ({exam.board}). A divisão por matéria é do GoLumi.
       </p>
     </div>
   )

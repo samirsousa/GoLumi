@@ -1,4 +1,4 @@
-# Studyloom (GoLumi)
+# GoLumi
 
 App web de estudo para concursos públicos: trilha por edital, baterias de questões e simulados com as regras da prova.
 

@@ -363,7 +363,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
           {isMock && (
             <>
               <ShareResult
-                text={`Acertei ${correctCount} de ${questions.length} no simulado ${career.label} do Studyloom.`}
+                text={`Acertei ${correctCount} de ${questions.length} no simulado ${career.label} do GoLumi.`}
               />
               <MockReview questions={questions} answers={mockAnswers} />
             </>

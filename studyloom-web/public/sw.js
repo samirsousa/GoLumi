@@ -1,11 +1,11 @@
-// Service worker do Studyloom, sem dependências.
+// Service worker do GoLumi, sem dependências.
 // Regras de segurança:
 // - só guarda respostas GET do próprio site (nada de outros domínios, nada opaco);
 // - só guarda respostas com status 200;
 // - não usa importScripts nem executa código vindo do cache;
 // - páginas sempre tentam a rede primeiro, então uma versão nova chega assim que houver internet.
 
-const CACHE = 'studyloom-v3'
+const CACHE = 'golumi-v4'
 const MAX_ENTRIES = 220
 
 // Pasta onde o app está publicado: "/" localmente, "/GoLumi/" no GitHub Pages

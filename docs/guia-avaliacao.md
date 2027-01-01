@@ -1,8 +1,8 @@
-# Studyloom: guia de avaliação do front
+# GoLumi: guia de avaliação do front
 
-Obrigado por avaliar o Studyloom. Este guia explica como rodar o projeto, o que testar e o que mudou desde o começo da migração. A ideia é ouvir a sua opinião sobre o front **antes** de começarmos o backend.
+Obrigado por avaliar o GoLumi. Este guia explica como rodar o projeto, o que testar e o que mudou desde o começo da migração. A ideia é ouvir a sua opinião sobre o front **antes** de começarmos o backend.
 
-## O que é o Studyloom
+## O que é o GoLumi
 
 Uma plataforma web de estudo gamificado para concursos públicos. O aluno escolhe a carreira-alvo, segue uma Trilha do Edital e resolve baterias de questões com cronômetro. A mascote Lumi, uma raposa 3D, comenta o gabarito e tem guarda-roupa. O diferencial que buscamos é o edital no centro (trilha por edital, banca, lei seca, caderno de erros), mais do que a gamificação em si.
 
@@ -100,7 +100,7 @@ Teste em uma janela larga (desktop) e também abaixo de 720 px. No Chrome: F12, 
 - [ ] No Perfil: troque a pelagem, a pose e os acessórios (óculos, fones e o combo). A Lumi muda em todas as telas.
 - [ ] Os acessórios só existem na pose Padrão: escolher um acessório coloca a Lumi nela.
 
-### 5. Studyloom Pro
+### 5. GoLumi Pro
 - [ ] Antes de assinar, faça o simulado completo grátis em **Rumo à Prova** (existe nos 9 concursos): número de questões, tempo e nota mínima do edital e aviso se você seria eliminado. Recarregue a página no meio: ele continua de onde parou.
 - [ ] Em **Rumo à Prova**, abra **Provas oficiais**: o caderno abre no site da banca, você marca as respostas e o app corrige pelo gabarito definitivo. A primeira é grátis. Saia no meio e volte: as marcações e o tempo continuam.
 - [ ] A tela Pro mostra o seu concurso e, depois de 6 respostas em uma matéria, a sua matéria mais fraca.
@@ -119,7 +119,7 @@ Teste em uma janela larga (desktop) e também abaixo de 720 px. No Chrome: F12, 
 - [ ] "Apagar meu progresso" volta tudo ao início (o tema e o som ficam).
 
 ### 8. App instalável e offline (pelo link do site ou pela versão de produção na porta 4173)
-- [ ] O ícone da Lumi aparece na aba, e a barra de endereço oferece "Instalar Studyloom".
+- [ ] O ícone da Lumi aparece na aba, e a barra de endereço oferece "Instalar GoLumi".
 - [ ] No celular, instale pelo link do site e abra pelo ícone: o app abre em tela cheia.
 - [ ] Depois de abrir uma vez, em F12 > Application > Service Workers, marque "Offline" e recarregue: o app continua abrindo.
 

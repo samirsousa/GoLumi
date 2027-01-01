@@ -1,6 +1,6 @@
 import { addDays } from './day'
 
-const TITLE = 'Estudar no Studyloom'
+const TITLE = 'Estudar no GoLumi'
 
 // Data e hora locais no formato de calendário: 20270101T193000
 function stamp(day: string, time: string) {
@@ -23,7 +23,7 @@ export function reminderIcs(day: string, time: string, url: string, until?: stri
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Studyloom//Lembrete//PT-BR',
+    'PRODID:-//GoLumi//Lembrete//PT-BR',
     'BEGIN:VEVENT',
     `UID:${crypto.randomUUID()}`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,

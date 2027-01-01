@@ -23,7 +23,7 @@ export default function SocialPage() {
     <section className="app-screen active" id="screen-social" aria-label="Comunidade de estudos">
       <div className="screen-title-row">
         <div>
-          <h1 className="screen-heading">❤️ Comunidade Studyloom</h1>
+          <h1 className="screen-heading">❤️ Comunidade GoLumi</h1>
           <p className="screen-sub">Conquistas de quem estuda com você</p>
         </div>
       </div>

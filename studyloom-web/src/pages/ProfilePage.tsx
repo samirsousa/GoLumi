@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import EpicCostumeCard from '../components/lumi/EpicCostumeCard'
+import LegalLinks from '../components/layout/LegalLinks'
 import ReportsCard from '../components/layout/ReportsCard'
 import BackupCard from '../components/profile/BackupCard'
 import ReminderCard from '../components/profile/ReminderCard'
@@ -109,7 +110,7 @@ export default function ProfilePage() {
             🎓 Avatar Padrão Oficial: Lumi Aprovada (Capelo &amp; Diploma)
           </span>
           <div style={{ fontSize: '1.25rem', fontWeight: 900 }}>
-            {userName} • Concurseiro Studyloom
+            {userName} • Concurseiro GoLumi
           </div>
           <div
             style={{
@@ -134,8 +135,8 @@ export default function ProfilePage() {
           </div>
           <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 2 }}>
             {isPro
-              ? '💎 Assinante Studyloom Pro (Simulados ilimitados, evolução e treino montado)'
-              : 'Plano Atual: Studyloom Gratuito'}
+              ? '💎 Assinante GoLumi Pro (Simulados ilimitados, evolução e treino montado)'
+              : 'Plano Atual: GoLumi Gratuito'}
           </div>
         </div>
       </div>
@@ -382,6 +383,7 @@ export default function ProfilePage() {
       >
         🗑️ Apagar meu progresso
       </button>
+      <LegalLinks />
     </section>
   )
 }

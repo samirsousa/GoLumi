@@ -1,6 +1,6 @@
 # GoLumi
 
-Aplicativo web de estudo para concursos públicos. O aluno escolhe o concurso, segue uma trilha montada a partir do edital e faz simulados com as regras da prova real. Dentro do app, a marca é **Studyloom**, e a mentora é a raposa Lumi.
+Aplicativo web de estudo para concursos públicos. O aluno escolhe o concurso, segue uma trilha montada a partir do edital e faz simulados com as regras da prova real. A mentora é a raposa Lumi.
 
 **[Abrir o app](https://samirsousa.github.io/GoLumi/)**: funciona no computador e no celular, sem cadastro.
 

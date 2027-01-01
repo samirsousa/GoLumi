@@ -89,7 +89,7 @@ export default function ExamPage() {
               {exam.timeNote}{' '}
               {exam.fixedSplit
                 ? 'O número de questões por disciplina é o do edital.'
-                : 'O edital fixa só o total de cada bloco. A divisão por matéria é do Studyloom.'}{' '}
+                : 'O edital fixa só o total de cada bloco. A divisão por matéria é do GoLumi.'}{' '}
               Dá para pausar e continuar depois.
             </p>
             <p className="diagnosis-detail">

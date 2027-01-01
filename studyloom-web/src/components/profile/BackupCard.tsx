@@ -17,7 +17,7 @@ export default function BackupCard() {
     setMessage(
       importBackup(text)
         ? 'Progresso recuperado.'
-        : 'Este arquivo não é um backup válido do Studyloom. Nada foi alterado.',
+        : 'Este arquivo não é um backup válido do GoLumi. Nada foi alterado.',
     )
   }
 
@@ -32,7 +32,7 @@ export default function BackupCard() {
         <button
           type="button"
           onClick={() => {
-            downloadText(`studyloom-backup-${localDay()}.json`, 'application/json', exportBackup())
+            downloadText(`golumi-backup-${localDay()}.json`, 'application/json', exportBackup())
             setMessage('Arquivo salvo nos downloads.')
           }}
         >

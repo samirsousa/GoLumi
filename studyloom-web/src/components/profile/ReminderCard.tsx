@@ -35,7 +35,7 @@ export default function ReminderCard() {
         <button
           type="button"
           disabled={!time}
-          onClick={() => downloadText('studyloom-lembrete.ics', 'text/calendar', reminderIcs(today, time, url, until))}
+          onClick={() => downloadText('golumi-lembrete.ics', 'text/calendar', reminderIcs(today, time, url, until))}
         >
           Apple e Outlook (arquivo .ics)
         </button>
