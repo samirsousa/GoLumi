@@ -39,8 +39,8 @@ const faq = [
 const lumiByArea: Record<AreaId, string> = {
   policiais: 'lumi-auditor',
   tribunais: 'lumi-judge',
-  fiscais: 'lumi-hero-glasses',
-  administrativo: 'lumi-hero-headphones',
+  fiscais: 'lumi-fiscal',
+  administrativo: 'lumi-servidor',
 }
 
 // Telas do próprio app, em public/assets/apresentacao. Refazer quando o visual mudar.

@@ -46,17 +46,15 @@ export const areas: Area[] = [
     id: 'fiscais',
     title: 'Carreiras Fiscais',
     desc: 'Receita Federal e Secretarias da Fazenda.',
-    // Provisório, até existir uma fantasia própria
-    outfit: { type: 'accessory', key: 'glasses' },
-    outfitImg: asset('/assets/lumi-hero-glasses.webp'),
+    outfit: { type: 'epic', id: 'fiscal' },
+    outfitImg: asset('/assets/lumi-fiscal.webp'),
   },
   {
     id: 'administrativo',
     title: 'INSS & Administrativo',
     desc: 'Cargos administrativos de nível médio.',
-    // Provisório, até existir uma fantasia própria
-    outfit: { type: 'accessory', key: 'headphones' },
-    outfitImg: asset('/assets/lumi-hero-headphones.webp'),
+    outfit: { type: 'epic', id: 'servidor' },
+    outfitImg: asset('/assets/lumi-servidor.webp'),
   },
 ]
 

@@ -4067,7 +4067,7 @@ html:has(.landing) {
 }
 
 .area-policiais { --disc: #3556B8; }
-.area-policiais .area-lumi img { transform: translateX(-45%); }
+.area-lumi img:is(.area-policiais *, .area-fiscais *) { transform: translateX(-45%); }
 .area-tribunais { --disc: #C98500; }
 .area-fiscais { --disc: #17805B; }
 .area-administrativo { --disc: #6A4BB8; }
@@ -4468,12 +4468,12 @@ html:has(.landing) {
   }
 
   .area-lumi img,
-  .area-policiais .area-lumi img {
+  .area-lumi img:is(.area-policiais *, .area-fiscais *) {
     height: 168px;
     transform: translateX(-50%);
   }
 
-  .area-policiais .area-lumi img {
+  .area-lumi img:is(.area-policiais *, .area-fiscais *) {
     height: 152px;
     transform: translateX(-46%);
   }
@@ -4638,5 +4638,16 @@ html:has(.landing) {
 
   .shop-lumi img {
     align-self: center;
+  }
+}
+
+/* Cinco fantasias: preenche a linha sem espremer */
+.epic-costumes-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+@media (max-width: 720px) {
+  .epic-costumes-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

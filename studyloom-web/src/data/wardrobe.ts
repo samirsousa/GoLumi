@@ -4,7 +4,7 @@ import { asset } from '../utils/asset'
 export type FurKey = 'classic' | 'urban-grey' | 'cream'
 export type AccessoryKey = 'none' | 'glasses' | 'headphones' | 'both'
 export type BasePoseKey = 'hero' | 'coach' | 'celebrate'
-export type EpicId = 'dino' | 'judge' | 'auditor'
+export type EpicId = 'dino' | 'judge' | 'auditor' | 'fiscal' | 'servidor'
 
 export interface FurOption {
   key: FurKey
@@ -132,13 +132,32 @@ export const epicCostumes: EpicCostume[] = [
     unlock: { type: 'contest', areaId: 'tribunais' },
   },
   {
+    // O id é o antigo, para quem já usa. A imagem é a do agente.
     id: 'auditor',
     imgPath: asset('/assets/lumi-auditor.webp'),
-    imgAlt: 'Lumi com colete tático',
+    imgAlt: 'Lumi com colete preto de agente e distintivo',
     skinTitle: 'Lumi de colete tático',
     cardTitle: 'Colete tático',
     unlockReq: 'Uniforme das carreiras policiais.',
     unlock: { type: 'contest', areaId: 'policiais' },
+  },
+  {
+    id: 'fiscal',
+    imgPath: asset('/assets/lumi-fiscal.webp'),
+    imgAlt: 'Lumi com colete de auditor e um painel de gráficos',
+    skinTitle: 'Lumi de colete de auditor',
+    cardTitle: 'Colete de auditor',
+    unlockReq: 'Uniforme das carreiras fiscais.',
+    unlock: { type: 'contest', areaId: 'fiscais' },
+  },
+  {
+    id: 'servidor',
+    imgPath: asset('/assets/lumi-servidor.webp'),
+    imgAlt: 'Lumi de óculos, gravata e crachá de servidor',
+    skinTitle: 'Lumi de gravata e crachá',
+    cardTitle: 'Gravata e crachá',
+    unlockReq: 'Uniforme do INSS e da área administrativa.',
+    unlock: { type: 'contest', areaId: 'administrativo' },
   },
 ]
 
