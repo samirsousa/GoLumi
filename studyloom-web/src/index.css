@@ -4067,7 +4067,7 @@ html:has(.landing) {
 }
 
 .area-policiais { --disc: #3556B8; }
-.area-policiais .area-lumi img { transform: translateX(-45%); }
+.area-lumi img:is(.area-policiais *, .area-fiscais *, .area-administrativo *) { transform: translateX(-45%); }
 .area-tribunais { --disc: #C98500; }
 .area-fiscais { --disc: #17805B; }
 .area-administrativo { --disc: #6A4BB8; }
@@ -4468,12 +4468,12 @@ html:has(.landing) {
   }
 
   .area-lumi img,
-  .area-policiais .area-lumi img {
+  .area-lumi img:is(.area-policiais *, .area-fiscais *, .area-administrativo *) {
     height: 168px;
     transform: translateX(-50%);
   }
 
-  .area-policiais .area-lumi img {
+  .area-lumi img:is(.area-policiais *, .area-fiscais *, .area-administrativo *) {
     height: 152px;
     transform: translateX(-46%);
   }
