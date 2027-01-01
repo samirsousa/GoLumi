@@ -37,14 +37,15 @@ function IntroFlow() {
   const navigate = useNavigate()
   const game = useGameStore()
   const closeReplay = useIntroStore((s) => s.close)
+  const preset = useIntroStore((s) => s.careerId)
   const showPush = useLumiPush((s) => s.show)
 
   const [splashOut, setSplashOut] = useState(!game.onboardingCompleted)
   const [closing, setClosing] = useState(false)
-  const [step, setStep] = useState<Step>(game.onboardingCompleted ? 0 : 1)
+  const [step, setStep] = useState<Step>(preset ? 2 : game.onboardingCompleted ? 0 : 1)
   // Ao rever a abertura, as escolhas atuais já vêm marcadas
   const [careerId, setCareerId] = useState<CareerId | null>(
-    game.onboardingCompleted ? careerById(game.careerId).id : null,
+    preset ?? (game.onboardingCompleted ? careerById(game.careerId).id : null),
   )
   // Área aberta na pergunta do concurso
   const [areaId, setAreaId] = useState<AreaId | null>(null)

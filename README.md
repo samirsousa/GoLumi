@@ -4,7 +4,7 @@ Aplicativo web de estudo para concursos públicos. O aluno escolhe o concurso, s
 
 **[Abrir o app](https://samirsousa.github.io/GoLumi/)**: funciona no computador e no celular, sem cadastro.
 
-![Página de apresentação, com a calculadora de nota de corte](docs/telas/apresentacao.webp)
+![Página de apresentação, com a Lumi e a trilha no celular](docs/telas/apresentacao.webp)
 
 ![Trilha do edital, em forma de cartão-resposta](docs/telas/trilha.webp)
 

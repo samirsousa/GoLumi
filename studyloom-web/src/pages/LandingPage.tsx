@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import CutoffDemo from '../components/landing/CutoffDemo'
-import TryQuestion from '../components/landing/TryQuestion'
 import LegalLinks from '../components/layout/LegalLinks'
 import Brand from '../components/ui/Brand'
-import { areas, careersByArea, type CareerId } from '../data/careers'
+import Icon from '../components/ui/Icon'
+import { areas, careersByArea, type AreaId, type CareerId } from '../data/careers'
 import { landingFacts, questionCounts } from '../data/landing'
 import { formatBrl, proPlans } from '../data/proPlans'
+import { changeContest } from '../hooks/useContest'
 import { useGameStore } from '../store/useGameStore'
 import { useIntroStore } from '../store/useIntroStore'
 import { asset } from '../utils/asset'
@@ -34,6 +35,46 @@ const faq = [
   },
 ]
 
+// Lumi sem fundo, com o uniforme de cada área
+const lumiByArea: Record<AreaId, string> = {
+  policiais: 'lumi-auditor',
+  tribunais: 'lumi-judge',
+  fiscais: 'lumi-hero-glasses',
+  administrativo: 'lumi-hero-headphones',
+}
+
+// Telas do próprio app, em public/assets/apresentacao. Refazer quando o visual mudar.
+const features = [
+  {
+    img: 'tela-hoje',
+    alt: 'Tela da trilha com a próxima etapa e a meta do dia',
+    title: 'Abra e já saiba o que estudar',
+    text: 'A Lumi monta a trilha do seu edital em etapas de 6 questões. Cada uma cabe em uma pausa do dia, e a próxima está sempre à mão.',
+  },
+  {
+    img: 'tela-questao',
+    alt: 'Questão respondida, com o gabarito, o comentário e a dica para lembrar',
+    title: 'Erre aqui, não na prova',
+    text: 'Toda questão tem comentário, e as de lei trazem o artigo. O que você errar volta em 1, 3 e 7 dias, até fixar.',
+  },
+  {
+    img: 'tela-relatorio',
+    alt: 'Relatório do simulado com a nota de cada bloco e a marca da nota mínima',
+    title: 'Saiba se a sua nota passaria',
+    text: 'O simulado completo usa os blocos, os pesos e as notas mínimas do edital. No fim, você vê o que custou pontos e treina isso.',
+  },
+]
+
+const pic = (name: string) => asset(`/assets/apresentacao/${name}.webp`)
+
+function Phone({ img, alt, lazy = false }: { img: string; alt: string; lazy?: boolean }) {
+  return (
+    <div className="phone">
+      <img src={pic(img)} alt={alt} width={640} height={1313} loading={lazy ? 'lazy' : undefined} />
+    </div>
+  )
+}
+
 // Página de apresentação: a primeira tela de quem chega, e também em /conhecer
 export default function LandingPage() {
   const completed = useGameStore((s) => s.onboardingCompleted)
@@ -42,129 +83,139 @@ export default function LandingPage() {
   const annual = proPlans.find((p) => p.id === 'annual')!
   const monthly = proPlans.find((p) => p.id === 'monthly')!
 
-  const start = (className: string) =>
-    completed ? (
-      <Link to="/" className={className}>
-        Abrir minha trilha
-      </Link>
-    ) : (
-      <Link to="/" className={className} onClick={openIntro}>
-        Começar grátis
-      </Link>
-    )
+  const start = (className: string) => (
+    <Link to="/" className={className} onClick={completed ? undefined : () => openIntro()}>
+      {completed ? 'Abrir minha trilha' : 'Começar grátis'}
+    </Link>
+  )
 
   return (
     <div className="landing app-screen active">
-      <div className="land-hero">
-        <header className="land-bar">
-          <Brand />
-          {start('land-btn small')}
-        </header>
-        <div className="land-hero-grid">
-          <div className="land-pitch">
-            <h1>Dá para acertar 95 de 120 e ser eliminado.</h1>
-            <p>
-              Na PRF de 2021, cada erro anulava um acerto e cada bloco tinha nota mínima. O GoLumi treina você com a regra
-              do seu edital e mostra onde estão os pontos que faltam.
-            </p>
-            {start('land-btn')}
-            <p className="land-small">Sem cadastro e sem cobrança. Funciona no celular e no computador.</p>
-          </div>
-          <CutoffDemo careerId={careerId} onCareer={setCareerId} />
+      <header className="land-bar">
+        <Brand />
+        <nav aria-label="Nesta página">
+          <a href="#concursos">Concursos</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#planos">Planos</a>
+        </nav>
+        {start('land-btn small')}
+      </header>
+
+      <section className="land-hero">
+        <div className="land-pitch">
+          <h1>Estude com a regra da sua prova.</h1>
+          <p>
+            Questões comentadas, simulados com a nota mínima do edital e um plano claro do que fazer hoje. Para 9 concursos.
+          </p>
+          {start('land-btn')}
+          <p className="land-small">Grátis e sem cadastro, no celular ou no computador.</p>
         </div>
-      </div>
+        <div className="land-stage">
+          <Phone img="tela-trilha" alt="Trilha do GoLumi em forma de cartão-resposta, com uma bolinha por etapa" />
+          <img className="land-lumi" src={pic('lumi-hero')} alt="Lumi, a raposa mentora do GoLumi" width={704} height={900} />
+        </div>
+      </section>
 
       <main className="land-main">
-        <section className="land-steps" aria-labelledby="land-how">
-          <h2 id="land-how">Como você estuda aqui</h2>
-          <ol>
-            <li>
-              <h3>Descubra a sua nota</h3>
-              <p>
-                Faça o simulado completo do seu concurso, com os blocos, os pesos e as notas mínimas do edital. O
-                primeiro é grátis.
-              </p>
-            </li>
-            <li>
-              <h3>Veja o que custou pontos</h3>
-              <p>
-                O relatório mostra a nota de cada bloco, quanto os erros tiraram e em quais matérias há mais a ganhar.
-              </p>
-            </li>
-            <li>
-              <h3>Treine isso todo dia</h3>
-              <p>
-                A trilha separa cada matéria em etapas de 6 questões. O que você errar volta em 1, 3 e 7 dias.
-              </p>
-            </li>
-          </ol>
-        </section>
-
-        <section className="land-try" aria-labelledby="land-try">
-          <div>
-            <h2 id="land-try">Responda uma agora</h2>
-            <p>
-              São {landingFacts.questions.toLocaleString('pt-BR')} questões no formato de cada banca, todas com comentário e
-              base legal quando há lei. Questões por matéria não têm limite no plano grátis.
-            </p>
-            <img src={asset('/assets/lumi-coach.webp')} alt="Lumi, a raposa mentora do GoLumi" loading="lazy" />
-          </div>
-          <TryQuestion />
-        </section>
-
-        <section aria-labelledby="land-contests">
-          <h2 id="land-contests">Nove concursos, cada um com a sua regra</h2>
+        <section id="concursos" aria-labelledby="land-contests">
+          <h2 id="land-contests">Qual é a sua prova?</h2>
           <div className="land-areas">
             {areas.map((area) => (
-              <div key={area.id}>
-                <img src={area.outfitImg} alt="" loading="lazy" />
+              <article key={area.id} className={`area-${area.id}`}>
+                <div className="area-lumi">
+                  <img src={pic(lumiByArea[area.id])} alt="" loading="lazy" />
+                </div>
                 <div>
                   <h3>{area.title}</h3>
                   <ul>
                     {careersByArea(area.id).map((c) => (
                       <li key={c.id}>
-                        <strong>{c.title}</strong>
-                        <span>{c.status}</span>
-                        <span>{questionCounts[c.id].toLocaleString('pt-BR')} questões na trilha</span>
+                        <Link to="/" onClick={() => (completed ? changeContest(c.id) : openIntro(c.id))}>
+                          <span>
+                            <strong>{c.title}</strong>
+                            <small>{c.status}</small>
+                            <small>{questionCounts[c.id].toLocaleString('pt-BR')} questões</small>
+                          </span>
+                          <Icon name="chevron" size={18} />
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </section>
 
-        <section className="land-plans" aria-labelledby="land-plans">
-          <h2 id="land-plans">Estudar é grátis. O Pro mede e corrige o rumo.</h2>
+        <section id="como-funciona" className="land-features" aria-label="Como funciona">
+          {features.map((f) => (
+            <article key={f.img}>
+              <div>
+                <h2>{f.title}</h2>
+                <p>{f.text}</p>
+              </div>
+              <div className="feature-stage">
+                <Phone img={f.img} alt={f.alt} lazy />
+              </div>
+            </article>
+          ))}
+        </section>
+
+        <section className="land-demo" aria-labelledby="land-demo">
           <div>
-            <div>
+            <h2 id="land-demo">Dá para acertar 95 de 120 e ser eliminado</h2>
+            <p>
+              Na PRF de 2021, cada erro anulava um acerto, e cada bloco tinha nota mínima. Mude os acertos e veja
+              o que aconteceria no seu concurso.
+            </p>
+          </div>
+          <CutoffDemo careerId={careerId} onCareer={setCareerId} />
+        </section>
+
+        <section id="planos" className="land-plans" aria-labelledby="land-plans">
+          <h2 id="land-plans">Estudar é grátis. O Pro é para subir a nota.</h2>
+          <div>
+            <article>
               <h3>Grátis</h3>
+              <p className="land-price">R$ 0</p>
               <ul>
-                <li>Todas as questões por matéria</li>
-                <li>Caderno de erros com revisão na data certa</li>
-                <li>Treino de cálculo com números novos</li>
-                <li>1 simulado completo e 1 correção de prova oficial</li>
+                {[
+                  'Questões por matéria sem limite',
+                  'Caderno de erros com revisão na data certa',
+                  'Treino de cálculo com números novos',
+                  '1 simulado completo e 1 correção de prova oficial',
+                ].map((t) => (
+                  <li key={t}>
+                    <Icon name="check" size={18} /> {t}
+                  </li>
+                ))}
               </ul>
-            </div>
-            <div>
+              {start('land-btn outline')}
+            </article>
+            <article className="pro">
               <h3>Pro</h3>
-              <ul>
-                <li>Simulados completos sem limite, com a evolução da nota</li>
-                <li>Correção das {landingFacts.pastExams} provas oficiais do app</li>
-                <li>Diagnóstico por assunto e treino dos pontos fracos</li>
-                <li>Resumo de véspera da trilha inteira</li>
-              </ul>
-              <p>
-                Previsto: {formatBrl(annual.monthlyPrice)} por mês no plano anual ou {formatBrl(monthly.monthlyPrice)} no
-                mensal. Hoje o Pro está em teste e não é cobrado.
+              <p className="land-price">
+                {formatBrl(annual.monthlyPrice)} <small>por mês no plano anual, ou {formatBrl(monthly.monthlyPrice)} no mensal</small>
               </p>
-            </div>
+              <ul>
+                {[
+                  'Simulados completos sem limite, com a evolução da nota',
+                  `Correção das ${landingFacts.pastExams} provas oficiais do app`,
+                  'Desempenho por assunto e treino dos pontos fracos',
+                  'Resumo de véspera da trilha inteira',
+                ].map((t) => (
+                  <li key={t}>
+                    <Icon name="check" size={18} /> {t}
+                  </li>
+                ))}
+              </ul>
+              <p className="land-note">Preço previsto. Hoje o Pro está em teste e não é cobrado.</p>
+            </article>
           </div>
         </section>
 
         <section className="land-faq" aria-labelledby="land-faq">
-          <h2 id="land-faq">Perguntas de quem está chegando</h2>
+          <h2 id="land-faq">Perguntas comuns</h2>
           <div>
             {faq.map((f) => (
               <details key={f.q}>
@@ -176,9 +227,15 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="land-end">
-        <h2>Escolha o concurso e faça a primeira etapa.</h2>
-        {start('land-btn')}
+      <section className="land-end">
+        <div>
+          <h2>A primeira etapa tem só 6 questões.</h2>
+          {start('land-btn')}
+        </div>
+        <img src={pic('lumi-coach')} alt="" loading="lazy" />
+      </section>
+      <footer className="land-footer">
+        <Brand />
         <LegalLinks />
       </footer>
     </div>

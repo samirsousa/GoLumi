@@ -5,7 +5,7 @@
 // - não usa importScripts nem executa código vindo do cache;
 // - páginas sempre tentam a rede primeiro, então uma versão nova chega assim que houver internet.
 
-const CACHE = 'golumi-v5'
+const CACHE = 'golumi-v6'
 const MAX_ENTRIES = 220
 
 // Pasta onde o app está publicado: "/" localmente, "/GoLumi/" no GitHub Pages
