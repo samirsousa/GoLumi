@@ -50,7 +50,7 @@ export const areas: Area[] = [
     icon: '📊',
     title: 'Carreiras Fiscais',
     desc: 'Receita Federal e Secretarias da Fazenda.',
-    // Provisório, até existir uma fantasia própria (docs/pendencias.md)
+    // Provisório, até existir uma fantasia própria
     outfit: { type: 'accessory', key: 'glasses' },
     outfitImg: asset('/assets/lumi-hero-glasses.webp'),
   },
@@ -59,7 +59,7 @@ export const areas: Area[] = [
     icon: '🏢',
     title: 'INSS & Administrativo',
     desc: 'Cargos administrativos de nível médio.',
-    // Provisório, até existir uma fantasia própria (docs/pendencias.md)
+    // Provisório, até existir uma fantasia própria
     outfit: { type: 'accessory', key: 'headphones' },
     outfitImg: asset('/assets/lumi-hero-headphones.webp'),
   },

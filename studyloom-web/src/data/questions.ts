@@ -187,7 +187,7 @@ function choices(...texts: string[]): Option[] {
 }
 
 // Questões originais, sem vínculo com prova ou banca.
-// Antes do lançamento comercial, passar pela revisão de um professor (docs/pendencias.md).
+// Conferidas em editais e na legislação, sem revisão de professor.
 // A trilha de cada concurso escolhe matérias e formato em data/careers.ts. TODO backend: virão da API.
 const baseQuestions: Question[] = [
   // Língua Portuguesa

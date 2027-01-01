@@ -50,8 +50,8 @@ Abra **http://localhost:4173/**. Só nessa versão o service worker fica ativo. 
 ```
 studyloom-web/        o app React (é aqui que se roda tudo)
 studyloom-prototipo/  o protótipo original em HTML, CSS e JS (só referência)
-docs/                 este guia, as pendências e a arte original do ícone
-CLAUDE.md             contexto completo do projeto, decisões e histórico das etapas
+docs/                 este guia, as telas e a arte original do ícone
+CLAUDE.md             convenções técnicas do projeto
 ```
 
 ## Antes de testar, saiba que
@@ -152,9 +152,7 @@ O protótipo original era um único HTML com JavaScript puro. Ele foi migrado pa
 | 14. Todos os concursos | 350 questões novas (248 de cinco alternativas) e simulado completo em 7 dos 9 concursos, com as regras de cada edital. |
 | 15. Editais completos | 660 questões novas, 21 matérias novas e simulado completo nos 9 concursos, só com matérias do edital. |
 
-As decisões de cada etapa estão detalhadas no `CLAUDE.md`, na seção "Plano passo a passo".
 
 ## Próximos passos
 
 - **Depois da sua avaliação**, ajustamos o front e começamos o **backend** (Supabase, com pagamento pelo Asaas), que vai trazer login, banco de questões, ranking real e pagamento.
-- As pendências conhecidas (imagens a refazer, questões originais, segurança ao publicar) estão em [`docs/pendencias.md`](pendencias.md).
