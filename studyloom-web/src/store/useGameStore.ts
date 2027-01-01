@@ -7,8 +7,7 @@ import { DEFAULT_DAILY_XP_GOAL } from '../data/dailyGoals'
 import type { StatsMap } from '../utils/diagnosis'
 import { MAX_HISTORY, type MockDraft, type MockDrafts, type MockKind, type MockResult } from '../utils/exam'
 import { nextReviews, type ReviewMap } from '../utils/review'
-import type { TopicBest } from '../data/trailNodes'
-import { topicById, type Question, type TopicId } from '../data/questions'
+import { topicById, type Question } from '../data/questions'
 import type { QuestionReport } from '../data/reports'
 import { daysBetween, localDay, weekStartOf, yesterday } from '../utils/day'
 import { persistOptions } from './persistence'
@@ -53,8 +52,6 @@ export interface GameData {
   mockHistory: MockResult[]
   // Simulados em andamento
   mockDrafts: MockDrafts
-  // Melhor aproveitamento (0 a 100) em cada matéria da Trilha
-  topicBest: TopicBest
   // Sequência atual e recorde de acertos seguidos em Direito
   lawStreak: number
   bestLawStreak: number
@@ -69,8 +66,8 @@ interface GameActions {
   spendXp: (amount: number) => boolean
   // Registra a resposta e devolve o XP ganho
   recordAnswer: (question: Question, correct: boolean, xp: number) => number
-  // topicId só vem nas baterias da Trilha; revisão e simulado contam para a ofensiva
-  completeBattery: (result?: { topicId?: TopicId; percent: number; mock?: boolean }) => void
+  // Toda bateria conta para a ofensiva. O progresso da Trilha vem de questionStats.
+  completeBattery: (result?: { mock?: boolean }) => void
   saveMockDraft: (kind: MockKind, draft: MockDraft | null) => void
   addMockResult: (result: MockResult) => void
   reportQuestion: (questionId: string, reason: string, note: string) => void
@@ -115,7 +112,6 @@ export const initialGameData: GameData = {
   lastMockDay: null,
   mockHistory: [],
   mockDrafts: {},
-  topicBest: {},
   lawStreak: 0,
   bestLawStreak: 0,
   reports: [],
@@ -179,10 +175,6 @@ export const useGameStore = create<GameState>()(
           const today = localDay()
           const patch: Partial<GameData> = {}
           if (result?.mock) patch.lastMockDay = today
-          if (result?.topicId) {
-            const best = Math.max(s.topicBest[result.topicId] ?? 0, result.percent)
-            patch.topicBest = { ...s.topicBest, [result.topicId]: best }
-          }
           if (s.lastStudyDay !== today) Object.assign(patch, { streak: s.streak + 1, lastStudyDay: today })
           return patch
         }),

@@ -3,17 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { careerById, OUTLOOK_DATE } from '../data/careers'
 import {
   buildTrail,
-  canStartMock,
   lumiTrailSpeeches,
-  mockUnlocked,
-  nextTopic,
   PATH_HEIGHT,
   starsFor,
-  topicPassed,
   trailPath,
   type TrailAction,
 } from '../data/trailNodes'
 import { daysBetween, localDay } from '../utils/day'
+import { canStartMock, mockUnlocked, nextTopic, trailProgress } from '../utils/progress'
 import { useLeague } from '../hooks/useLeague'
 import { useFeedback } from '../hooks/useFeedback'
 import { pressable } from '../utils/a11y'
@@ -27,16 +24,23 @@ export default function TrailPage() {
   const chestOpened = useGameStore((s) => s.chestOpened)
   const claimChest = useGameStore((s) => s.claimChest)
   const career = careerById(useGameStore((s) => s.careerId))
-  const topicBest = useGameStore((s) => s.topicBest)
+  const questionStats = useGameStore((s) => s.questionStats)
+  const progress = trailProgress(career, questionStats)
   const trailNodes = buildTrail(career)
   const pathPoints = trailPath(trailNodes)
-  const unlocked = mockUnlocked(career, topicBest)
+  const unlocked = mockUnlocked(progress)
   const isPro = useGameStore((s) => s.isPro)
   const lastMockDay = useGameStore((s) => s.lastMockDay)
-  const mockReady = canStartMock(career, { topicBest, isPro, lastMockDay }, localDay())
-  const currentTopic = nextTopic(career, topicBest)
+  const mockReady = canStartMock(progress, { isPro, lastMockDay }, localDay())
+  const currentTopic = nextTopic(progress)
   const currentIndex = trailNodes.findIndex(({ action }) =>
     currentTopic ? action.type === 'topic' && action.topicId === currentTopic : action.type === 'mock',
+  )
+  // O caminho acende até a última matéria seguida com ao menos uma etapa feita
+  const notStarted = trailNodes.findIndex(
+    ({ action }) =>
+      action.type === 'mock' ||
+      (action.type === 'topic' && !progress.find((p) => p.topicId === action.topicId)?.stagesDone),
   )
   const showPush = useLumiPush((s) => s.show)
   const fx = useFeedback()
@@ -51,7 +55,7 @@ export default function TrailPage() {
     } else if (action.type === 'mock') {
       if (mockReady) navigate('/quiz?modo=simulado')
       else if (unlocked) showPush('🏆 Você já fez o simulado de hoje. Amanhã tem outro, e no Pro eles são ilimitados.')
-      else showPush(`🔒 O simulado abre quando você concluir as ${career.topics.length} matérias da Trilha com pelo menos 60% de acerto.`)
+      else showPush(`🔒 O simulado abre quando você fizer a primeira etapa das ${career.topics.length} matérias da Trilha.`)
     } else if (claimChest()) {
       fx('reward')
       showPush(`🎁 BAÚ DO APROVADO ABERTO! +50 XP somados à sua semana!`)
@@ -118,9 +122,9 @@ export default function TrailPage() {
             strokeLinejoin="round"
             strokeDasharray="16 14"
           />
-          {currentIndex > 0 && (
+          {notStarted > 0 && (
             <path
-              d={`M${pathPoints.slice(0, currentIndex + 1).join(' L ')}`}
+              d={`M${pathPoints.slice(0, notStarted + 1).join(' L ')}`}
               stroke="var(--orange-500)"
               strokeWidth="14"
               strokeLinecap="round"
@@ -147,18 +151,19 @@ export default function TrailPage() {
           const active = i === currentIndex
           const locked = action.type === 'mock' && !unlocked
           let kind = 'workout'
+          const topic = action.type === 'topic' ? progress.find((p) => p.topicId === action.topicId) : undefined
           let caption = `${node.icon} ${node.caption}`
           if (action.type === 'chest') {
             kind = 'chest'
             if (chestOpened) caption = '🎁 Baú resgatado • volta amanhã'
           } else if (locked) {
             kind = 'locked'
-            caption = `🔒 ${node.caption} • conclua as ${career.topics.length} matérias`
+            caption = `🔒 ${node.caption} • faça a etapa 1 de todas as matérias`
           } else if (action.type === 'mock' && !mockReady) {
             caption = '🏆 Simulado feito • volta amanhã'
-          } else if (action.type === 'topic' && topicPassed(topicBest, action.topicId)) {
+          } else if (topic?.complete) {
             kind = 'nutrition'
-            caption += ` ${starsFor(topicBest[action.topicId] ?? 0)}`
+            caption += ` ${starsFor(topic.percent)}`
           }
 
           return (
@@ -176,7 +181,23 @@ export default function TrailPage() {
                   {active && <span className="zig-node-ring" />}
                   {node.icon}
                 </button>
-                <span className="zig-node-caption">{caption}</span>
+                <span className="zig-node-caption">
+                  {caption}
+                  {topic && (
+                    <>
+                      <small>
+                        {topic.stagesDone < topic.stages
+                          ? `Etapa ${topic.stagesDone + 1} de ${topic.stages} • ${topic.total} questões`
+                          : topic.complete
+                            ? `${topic.total} questões feitas`
+                            : `Refaça os erros: ${topic.percent}% de acerto`}
+                      </small>
+                      <span className="zig-node-progress" aria-hidden="true">
+                        <span style={{ width: `${Math.round((topic.seen / topic.total) * 100)}%` }} />
+                      </span>
+                    </>
+                  )}
+                </span>
               </div>
             </div>
           )

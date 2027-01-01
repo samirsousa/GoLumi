@@ -16,7 +16,7 @@ export interface SubjectResult {
   percent: number
 }
 
-const BATTERY_SIZE = 6
+export const BATTERY_SIZE = 6
 export const MOCK_SIZE = 24
 
 function percent(correct: number, seen: number) {
@@ -70,8 +70,13 @@ function shuffle<T>(list: T[]) {
     .map(({ item }) => item)
 }
 
+// Bateria da Trilha: primeiro as questões novas, depois as que o aluno nunca acertou
 export function drawTopicBattery(career: Career, topicId: TopicId, stats: StatsMap) {
-  return pick(careerQuestions(career).filter((q) => q.topicId === topicId), stats, BATTERY_SIZE)
+  const pool = careerQuestions(career).filter((q) => q.topicId === topicId)
+  const open = pool.filter((q) => !stats[q.id] || stats[q.id].correct === 0)
+  const rest = pool.filter((q) => !open.includes(q))
+  const first = pick(open, stats, BATTERY_SIZE)
+  return [...first, ...pick(rest, stats, BATTERY_SIZE - first.length)]
 }
 
 // Treino de reforço: percorre os assuntos com erro, do mais fraco ao mais forte, até completar a bateria

@@ -2,11 +2,12 @@ import { useNavigate } from 'react-router-dom'
 import MockHistory from '../components/exam/MockHistory'
 import TrainingBuilder from '../components/exam/TrainingBuilder'
 import { careerById, careerQuestions } from '../data/careers'
-import { canStartFull, canStartMock, mockUnlocked } from '../data/trailNodes'
+import { canStartFull } from '../data/trailNodes'
 import { useGameStore } from '../store/useGameStore'
 import { localDay } from '../utils/day'
 import { MOCK_SIZE } from '../utils/diagnosis'
 import { hasPenalty, type MockDraft } from '../utils/exam'
+import { canStartMock, mockUnlocked, trailProgress } from '../utils/progress'
 
 function answered(draft: MockDraft) {
   return draft.answers.filter((a) => a !== null).length
@@ -15,14 +16,15 @@ function answered(draft: MockDraft) {
 // Tudo o que prepara para o dia da prova: simulados, treino montado, evolução e resumo
 export default function ExamPage() {
   const navigate = useNavigate()
-  const { careerId, isPro, topicBest, lastMockDay, mockHistory, mockDrafts, questionStats } = useGameStore()
+  const { careerId, isPro, lastMockDay, mockHistory, mockDrafts, questionStats } = useGameStore()
   const career = careerById(careerId)
   const exam = career.fullExam
   const fullDraft = mockDrafts.full?.careerId === career.id ? mockDrafts.full : undefined
   const shortDraft = mockDrafts.short?.careerId === career.id ? mockDrafts.short : undefined
   const fullReady = canStartFull(career, { isPro, mockHistory })
-  const unlocked = mockUnlocked(career, topicBest)
-  const shortReady = canStartMock(career, { topicBest, isPro, lastMockDay }, localDay())
+  const progress = trailProgress(career, questionStats)
+  const unlocked = mockUnlocked(progress)
+  const shortReady = canStartMock(progress, { isPro, lastMockDay }, localDay())
   const totalItems = exam?.blocks.flatMap((b) => Object.values(b.items)).reduce((a, b) => a + b, 0) ?? 0
 
   const noun = career.format === 'true_false' ? 'itens' : 'questões'
@@ -38,7 +40,7 @@ export default function ExamPage() {
 
   let shortLabel = 'Começar simulado rápido'
   if (shortDraft) shortLabel = `Continuar (${answered(shortDraft)} respondidas)`
-  else if (!unlocked) shortLabel = `🔒 Conclua as ${career.topics.length} matérias da Trilha`
+  else if (!unlocked) shortLabel = `🔒 Faça a etapa 1 das ${career.topics.length} matérias`
   else if (!shortReady) shortLabel = 'Feito hoje. Amanhã tem outro.'
 
   return (

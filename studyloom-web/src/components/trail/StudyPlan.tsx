@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom'
 import { careerById, careerQuestions } from '../../data/careers'
 import { topicById } from '../../data/questions'
-import { canStartMock, mockUnlocked, nextTopic } from '../../data/trailNodes'
 import { useGameStore } from '../../store/useGameStore'
 import { daysBetween, localDay } from '../../utils/day'
 import { diagnoseTopics } from '../../utils/diagnosis'
+import { canStartMock, mockUnlocked, nextTopic, trailProgress } from '../../utils/progress'
 import { dueIds } from '../../utils/review'
 
 interface Step {
@@ -17,14 +17,18 @@ interface Step {
 // O que estudar hoje, na ordem: erros vencidos, matéria do dia e simulado
 export default function StudyPlan() {
   const navigate = useNavigate()
-  const { careerId, reviews, topicBest, questionStats, isPro, lastMockDay, lastStudyDay, mockHistory } = useGameStore()
+  const { careerId, reviews, questionStats, isPro, lastMockDay, lastStudyDay, mockHistory } = useGameStore()
   const career = careerById(careerId)
   const today = localDay()
   const due = dueIds(reviews, today).length
 
+  const progress = trailProgress(career, questionStats)
+
   // Com a Trilha concluída, volta para a matéria de pior desempenho
   const weakest = diagnoseTopics(career, questionStats).sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0))[0].topic.id
-  const topicId = nextTopic(career, topicBest) ?? weakest
+  const topicId = nextTopic(progress) ?? weakest
+  const { stages, stagesDone } = progress.find((p) => p.topicId === topicId)!
+  const stage = stagesDone < stages ? `, etapa ${stagesDone + 1} de ${stages}` : ''
 
   const studied = lastStudyDay === today
   const steps: Step[] = [
@@ -37,18 +41,18 @@ export default function StudyPlan() {
     {
       icon: '📚',
       label: studied
-        ? `Bateria do dia feita. Próxima: ${topicById(topicId).caption}`
-        : `Bateria de ${topicById(topicId).subject}`,
+        ? `Bateria do dia feita. Próxima: ${topicById(topicId).caption}${stage}`
+        : `${topicById(topicId).subject}${stage}`,
       done: studied,
       to: `/quiz?materia=${topicId}`,
     },
   ]
-  if (mockUnlocked(career, topicBest)) {
+  if (mockUnlocked(progress)) {
     steps.push({
       icon: '🏆',
       label: 'Simulado',
       done: lastMockDay === today,
-      to: canStartMock(career, { topicBest, isPro, lastMockDay }, today) ? '/quiz?modo=simulado' : '/',
+      to: canStartMock(progress, { isPro, lastMockDay }, today) ? '/quiz?modo=simulado' : '/',
     })
   }
 

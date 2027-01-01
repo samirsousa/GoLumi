@@ -53,6 +53,26 @@ import { legislacaoPeMulti } from './bank/multi-legislacao-pe.ts'
 import { legislacaoTributariaMulti } from './bank/multi-legislacao-tributaria.ts'
 import { lgpdMulti } from './bank/multi-lgpd.ts'
 import { processoTrabalhoMulti } from './bank/multi-processo-trabalho.ts'
+import { aduaneira2Multi } from './bank/multi-aduaneira-2.ts'
+import { auditoria2Multi } from './bank/multi-auditoria-2.ts'
+import { comercio2Multi } from './bank/multi-comercio-2.ts'
+import { dados2Multi } from './bank/multi-dados-2.ts'
+import { legislacaoTributaria2Multi } from './bank/multi-legislacao-tributaria-2.ts'
+import { previdenciario2Multi } from './bank/multi-previdenciario-2.ts'
+import { direitosHumanos2 } from './bank/direitos-humanos-2.ts'
+import { etica2 } from './bank/etica-2.ts'
+import { geopolitica2 } from './bank/geopolitica-2.ts'
+import { civil2Multi } from './bank/multi-civil-2.ts'
+import { direitosHumanos2Multi } from './bank/multi-direitos-humanos-2.ts'
+import { economia2Multi } from './bank/multi-economia-2.ts'
+import { estatistica2Multi } from './bank/multi-estatistica-2.ts'
+import { etica2Multi } from './bank/multi-etica-2.ts'
+import { gestao2Multi } from './bank/multi-gestao-2.ts'
+import { ingles2Multi } from './bank/multi-ingles-2.ts'
+import { judiciario2Multi } from './bank/multi-judiciario-2.ts'
+import { legislacaoPe2Multi } from './bank/multi-legislacao-pe-2.ts'
+import { lgpd2Multi } from './bank/multi-lgpd-2.ts'
+import { processoTrabalho2Multi } from './bank/multi-processo-trabalho-2.ts'
 
 export type QuestionType = 'multiple_choice' | 'true_false'
 
@@ -3598,6 +3618,26 @@ export const questions: Question[] = [
   ...legislacaoTributariaMulti,
   ...lgpdMulti,
   ...processoTrabalhoMulti,
+  ...aduaneira2Multi,
+  ...auditoria2Multi,
+  ...comercio2Multi,
+  ...dados2Multi,
+  ...legislacaoTributaria2Multi,
+  ...previdenciario2Multi,
+  ...direitosHumanos2,
+  ...etica2,
+  ...geopolitica2,
+  ...civil2Multi,
+  ...direitosHumanos2Multi,
+  ...economia2Multi,
+  ...estatistica2Multi,
+  ...etica2Multi,
+  ...gestao2Multi,
+  ...ingles2Multi,
+  ...judiciario2Multi,
+  ...legislacaoPe2Multi,
+  ...lgpd2Multi,
+  ...processoTrabalho2Multi,
 ]
 
 const byId = new Map(questions.map((q) => [q.id, q]))

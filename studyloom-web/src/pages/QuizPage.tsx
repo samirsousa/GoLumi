@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { careerById } from '../data/careers'
-import { QUESTION_XP, questionById, type Question, type TopicId } from '../data/questions'
-import { canStartFull, canStartMock, nextTopic, PASS_PERCENT } from '../data/trailNodes'
+import { QUESTION_XP, questionById, topicById, type Question, type TopicId } from '../data/questions'
+import { canStartFull, PASS_PERCENT } from '../data/trailNodes'
 import { localDay } from '../utils/day'
 import {
   drawMockExam,
@@ -14,6 +14,7 @@ import {
 } from '../utils/diagnosis'
 import { drawFullExam, failures, gradeExam, hasPenalty, type MockDraft, type MockResult } from '../utils/exam'
 import ExamReport from '../components/exam/ExamReport'
+import { canStartMock, nextTopic, trailProgress } from '../utils/progress'
 import { dueIds } from '../utils/review'
 import { useGameStore } from '../store/useGameStore'
 import QuestionCard from '../components/quiz/QuestionCard'
@@ -46,9 +47,10 @@ const FINISHED_LABEL: Record<Battery['mode'], string> = {
 // ?modo=completo, ?modo=reforco (Pro) ou ?modo=treino com matéria, assunto, filtro e n (Pro).
 // Sem parâmetro válido, abre a próxima matéria da Trilha.
 function buildBattery(params: URLSearchParams): Battery {
-  const { careerId, reviews, topicBest, questionStats, isPro, lastMockDay, mockHistory, mockDrafts } =
+  const { careerId, reviews, questionStats, isPro, lastMockDay, mockHistory, mockDrafts } =
     useGameStore.getState()
   const career = careerById(careerId)
+  const progress = trailProgress(career, questionStats)
   const mode = params.get('modo')
 
   if (mode === 'revisao') {
@@ -68,7 +70,7 @@ function buildBattery(params: URLSearchParams): Battery {
   if (mode === 'completo' && canStartFull(career, { isPro, mockHistory })) {
     return { mode: 'full', questions: drawFullExam(career, questionStats) }
   }
-  if (mode === 'simulado' && canStartMock(career, { topicBest, isPro, lastMockDay }, localDay())) {
+  if (mode === 'simulado' && canStartMock(progress, { isPro, lastMockDay }, localDay())) {
     return { mode: 'mock', questions: drawMockExam(career) }
   }
   if (mode === 'reforco' && isPro) {
@@ -85,7 +87,7 @@ function buildBattery(params: URLSearchParams): Battery {
     if (pool.length > 0) return { mode: 'training', questions: pick(pool, questionStats, amount) }
   }
   const asked = career.topics.find((id) => id === params.get('materia'))
-  const topicId = asked ?? nextTopic(career, topicBest) ?? career.topics[0]
+  const topicId = asked ?? nextTopic(progress) ?? career.topics[0]
   return { mode: 'topic', topicId, questions: drawTopicBattery(career, topicId, questionStats) }
 }
 
@@ -105,6 +107,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
     xpQuestionIds,
     reviews,
     recordAnswer,
+    questionStats,
     isPro,
     completeBattery,
   } = useGameStore()
@@ -118,6 +121,11 @@ function QuizSession({ params }: { params: URLSearchParams }) {
   const [mockAnswers, setMockAnswers] = useState<(string | null)[]>([])
   const [career] = useState(() => careerById(useGameStore.getState().careerId))
   const penalty = hasPenalty(career)
+
+  const progress = topicId && trailProgress(career, questionStats)
+  const topic = progress && progress.find((p) => p.topicId === topicId)
+  // Etapa desta bateria, fixada na abertura porque responder muda o progresso
+  const [stage] = useState(() => (topic && topic.stagesDone < topic.stages ? topic.stagesDone + 1 : null))
 
   const isMock = mode === 'mock' || mode === 'full'
   const kind = mode === 'full' ? 'full' : 'short'
@@ -149,7 +157,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
 
   function handleNext() {
     if (isLast) {
-      completeBattery({ topicId, percent: accuracy })
+      completeBattery()
       setFinished(true)
       fx(accuracy >= PASS_PERCENT ? 'batteryComplete' : 'tap')
     } else {
@@ -177,12 +185,27 @@ function QuizSession({ params }: { params: URLSearchParams }) {
     setCorrectCount(correct)
     setSessionXp(xp)
     // Só o simulado rápido conta para o limite de um por dia
-    completeBattery({ percent, mock: mode === 'mock' })
+    completeBattery({ mock: mode === 'mock' })
     useGameStore.getState().addMockResult(graded)
     useGameStore.getState().saveMockDraft(kind, null)
     setResult(graded)
     setFinished(true)
     fx(examPassed(graded, percent) ? 'batteryComplete' : 'tap')
+  }
+
+  // Continua na matéria até ela acabar. Depois passa para a próxima da Trilha.
+  function nextStep() {
+    if (!progress || !topic) return null
+    const id = topic.complete ? nextTopic(progress) : topic.topicId
+    const next = progress.find((p) => p.topicId === id)
+    if (!next) return null
+    const name = topicById(next.topicId).caption
+    const label =
+      next.stagesDone < next.stages
+        ? `${name}: etapa ${next.stagesDone + 1} de ${next.stages}`
+        : `Refazer os erros de ${name}`
+    // O número no endereço muda a cada bateria, e por isso a tela recomeça
+    return { label, go: () => navigate(`/quiz?materia=${id}&t=${Date.now()}`, { replace: true }) }
   }
 
   const topBar = (
@@ -224,11 +247,14 @@ function QuizSession({ params }: { params: URLSearchParams }) {
 
   if (finished) {
     const passed = result ? examPassed(result, accuracy) : accuracy >= PASS_PERCENT
+    const nextStage = nextStep()
     let summary = 'Bom aproveitamento. Continue assim na próxima bateria.'
     if (mode === 'topic') {
-      summary = passed
-        ? 'Matéria concluída na Trilha. Refaça quando quiser para melhorar as estrelas.'
-        : `Você precisa de ${PASS_PERCENT}% para concluir a matéria. Revise os erros e tente de novo.`
+      const name = topicById(topicId!).subject
+      const { complete, seen, total, percent } = topic!
+      if (complete) summary = `Você concluiu ${name}: ${total} questões feitas, com ${percent}% de acerto.`
+      else if (seen < total) summary = `Você já fez ${seen} das ${total} questões de ${name}. A próxima etapa traz questões novas.`
+      else summary = `Você viu todas as ${total} questões de ${name}. Refaça as que errou até chegar a ${PASS_PERCENT}%.`
     } else if (mode === 'review') {
       summary = 'O que você acertou volta daqui a alguns dias. O que errou continua na lista de hoje.'
     } else if (mode === 'reinforcement' || mode === 'training') {
@@ -291,8 +317,13 @@ function QuizSession({ params }: { params: URLSearchParams }) {
 
           {result && (mode === 'full' || isPro) && <ExamReport result={result} />}
 
+          {mode === 'topic' && nextStage && (
+            <button type="button" className="primary-3d-btn" onClick={nextStage.go}>
+              {nextStage.label} ➔
+            </button>
+          )}
           {dueCount > 0 && mode !== 'review' && (
-            <button type="button" className="primary-3d-btn" onClick={() => navigate('/quiz?modo=revisao')}>
+            <button type="button" className={`primary-3d-btn${mode === 'topic' ? ' gold' : ''}`} onClick={() => navigate('/quiz?modo=revisao')}>
               Revisar meus erros ({dueCount})
             </button>
           )}
@@ -339,6 +370,12 @@ function QuizSession({ params }: { params: URLSearchParams }) {
   return (
     <section className="app-screen active" id="screen-quiz" aria-label="Bateria de questões">
       {topBar}
+      {topic && (
+        <p className="stage-line">
+          {stage ? `Etapa ${stage} de ${topic.stages}` : 'Revisão'} • {topic.total} questões em{' '}
+          {topicById(topic.topicId).subject}
+        </p>
+      )}
       <QuestionCard
         key={index}
         question={questions[index]}

@@ -59,7 +59,7 @@ CLAUDE.md             convenções técnicas do projeto
 - **O progresso fica salvo no seu navegador.** Para começar do zero, use **Perfil > "Apagar meu progresso"** (no fim da página).
 - **Na primeira vez aparece a abertura** (splash e três perguntas rápidas). Dá para pular e rever depois em "Rever abertura".
 - **Várias coisas ainda são simuladas ou dados de exemplo**, porque dependem do backend:
-  - há 1.599 questões originais, conferidas na lei em vigor e montadas a partir de editais publicados (sem revisão de professor), e cada trilha mostra o que ainda não cobre do edital;
+  - há 1.975 questões originais, conferidas na lei em vigor e montadas a partir de editais publicados (sem revisão de professor), e cada trilha mostra o que ainda não cobre do edital;
   - Ligas e Comunidade ainda não têm participantes: mostram a sua semana e um aviso, e abrem quando houver usuários reais;
   - a assinatura Pro é simulada (nenhuma cobrança) e pode ser cancelada na própria tela;
   - não existe login, e o onboarding pede só um nome.
@@ -88,8 +88,9 @@ Teste em uma janela larga (desktop) e também abaixo de 720 px. No Chrome: F12, 
 - [ ] Erre uma questão: o som de erro toca, ela vai para o Caderno de Erros e a bateria continua. Não existem mais vidas.
 - [ ] Ao concluir: a tela de resultado mostra XP, ofensiva e aproveitamento. A ofensiva sobe no máximo uma vez por dia.
 - [ ] Depois de responder, use "Reportar erro nesta questão". O aviso aparece no Perfil, com o botão "Copiar avisos".
-- [ ] Repita a mesma bateria no mesmo dia: as questões que já deram XP não somam de novo.
-- [ ] Conclua todas as matérias da trilha com 60% ou mais: o simulado é liberado.
+- [ ] Ao fim da etapa 1, toque no botão da etapa 2: as questões são outras. A legenda da Trilha mostra a etapa e o total de questões.
+- [ ] Responda de novo uma questão no mesmo dia: a que já deu XP não soma outra vez.
+- [ ] Faça a etapa 1 de todas as matérias da trilha: o simulado rápido é liberado.
 - [ ] No simulado: 24 questões, um tempo só, dá para trocar a resposta e deixar em branco, e o gabarito só aparece depois da entrega. Nas provas de Certo ou Errado, cada erro anula um acerto.
 
 ### 4. Loja da Lumi e Perfil
@@ -151,6 +152,7 @@ O protótipo original era um único HTML com JavaScript puro. Ele foi migrado pa
 | 13. Pro que ajuda na prova | 396 questões novas, PRF com 12 matérias, simulado completo com nota mínima do edital, evolução, treino montado, resumo de véspera, backup, lembrete e fontes no próprio site. |
 | 14. Todos os concursos | 350 questões novas (248 de cinco alternativas) e simulado completo em 7 dos 9 concursos, com as regras de cada edital. |
 | 15. Editais completos | 660 questões novas, 21 matérias novas e simulado completo nos 9 concursos, só com matérias do edital. |
+| 16. Matérias em etapas | Cada matéria tem de 28 a 125 questões, divididas em etapas de 6. Ao fim de uma etapa, um botão abre a seguinte. 376 questões novas. |
 
 
 ## Próximos passos

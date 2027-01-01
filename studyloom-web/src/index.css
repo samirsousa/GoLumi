@@ -824,6 +824,36 @@ html, body {
   text-align: center;
 }
 
+.zig-node-caption small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.zig-node-progress {
+  display: block;
+  height: 6px;
+  margin: 5px 0 2px;
+  border-radius: 3px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.zig-node-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--emerald-500);
+}
+
+.stage-line {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
 /* Mascote 3D Lumi ao lado do Nó Ativo na Trilha */
 .trail-lumi-companion {
   position: absolute;
@@ -2905,7 +2935,7 @@ html, body {
   }
   /* Desce a Lumi para não cobrir a legenda do primeiro nó */
   .trail-lumi-companion {
-    margin-top: 40px;
+    margin-top: 70px;
   }
   .section-header-banner {
     flex-wrap: wrap;

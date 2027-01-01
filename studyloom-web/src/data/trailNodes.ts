@@ -65,30 +65,6 @@ export function trailPath(nodes: TrailNode[]) {
   return nodes.map((node, i) => `${POS_X[node.pos]} ${Math.round(30 + step * i)}`)
 }
 
-export type TopicBest = Partial<Record<TopicId, number>>
-
-export function topicPassed(best: TopicBest, id: TopicId) {
-  return (best[id] ?? 0) >= PASS_PERCENT
-}
-
-// Ordem de estudo: a primeira matéria da Trilha ainda não concluída
-export function nextTopic(career: Career, best: TopicBest): TopicId | null {
-  return career.topics.find((id) => !topicPassed(best, id)) ?? null
-}
-
-export function mockUnlocked(career: Career, best: TopicBest) {
-  return nextTopic(career, best) === null
-}
-
-// Sem o Pro, um simulado por dia
-export function canStartMock(
-  career: Career,
-  s: { topicBest: TopicBest; isPro: boolean; lastMockDay: string | null },
-  today: string,
-) {
-  return mockUnlocked(career, s.topicBest) && (s.isPro || s.lastMockDay !== today)
-}
-
 // Prova completa: a primeira é grátis, e o Pro faz quantas quiser. Não depende da Trilha concluída.
 export function canStartFull(career: Career, s: { isPro: boolean; mockHistory: MockResult[] }) {
   return !!career.fullExam && (s.isPro || !s.mockHistory.some((h) => h.full))

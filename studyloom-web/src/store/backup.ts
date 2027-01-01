@@ -34,7 +34,6 @@ const CHECKS: Record<string, (v: unknown) => boolean> = {
   reviews: (v) => mapOf(v, (r, id) => !!questionById(id) && isObj(r) && isCount(r.step) && isDay(r.due)),
   questionStats: (v) =>
     mapOf(v, (s) => isObj(s) && isCount(s.seen) && isCount(s.correct) && Number(s.correct) <= Number(s.seen)),
-  topicBest: (v) => mapOf(v, (n) => isCount(n) && Number(n) <= 100),
   reports: (v) =>
     listOf(v, (r) => isObj(r) && [r.questionId, r.reason, r.note].every((t) => typeof t === 'string') && isDay(r.day)),
   mockHistory: (v) =>

@@ -13,6 +13,7 @@ Cada concurso tem regras próprias: erro que anula acerto, nota mínima por bloc
 ## O que o app faz
 
 - **9 concursos em 4 áreas**, cada um com as matérias, os blocos e as notas mínimas do edital.
+- **1.975 questões comentadas**, com cada matéria dividida em etapas que não repetem questões até o aluno ver todas.
 - **Simulado completo**, com tempo de prova, que pode ser interrompido e retomado.
 - **Relatório do simulado**: nota por bloco, regra que eliminaria o aluno e assuntos com mais pontos a recuperar.
 - **Caderno de Erros** com revisão espaçada em 1, 3 e 7 dias.
