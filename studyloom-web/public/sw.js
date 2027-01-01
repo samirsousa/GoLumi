@@ -8,7 +8,7 @@
 const CACHE = 'studyloom-v2'
 const MAX_ENTRIES = 80
 
-// Pasta onde o app está publicado: "/" localmente, "/fitloom/" no GitHub Pages
+// Pasta onde o app está publicado: "/" localmente, "/GoLumi/" no GitHub Pages
 const BASE = new URL('./', self.location).pathname
 
 // O mínimo para abrir sem internet: a página, o manifest, os ícones e as imagens da Lumi

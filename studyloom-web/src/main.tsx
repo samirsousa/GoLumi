@@ -17,7 +17,7 @@ registerServiceWorker()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      {/* No GitHub Pages o app vive em /fitloom/; localmente, na raiz */}
+      {/* No GitHub Pages o app vive em /GoLumi/; localmente, na raiz */}
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <App />
       </BrowserRouter>
