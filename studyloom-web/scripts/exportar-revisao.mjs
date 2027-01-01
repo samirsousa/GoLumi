@@ -1,7 +1,11 @@
 // Gera docs/revisao-questoes.csv para conferir no Excel ou no Google Planilhas.
 // Uso, em studyloom-web: node --experimental-strip-types scripts/exportar-revisao.mjs
 import { existsSync, writeFileSync } from 'node:fs'
-import { questions, topicById } from '../src/data/questions.ts'
+import { base } from '../src/data/bank/base.ts'
+import { banks } from '../src/data/bank/index.ts'
+import { topicById } from '../src/data/questions.ts'
+
+const questions = [base, ...(await Promise.all(banks.map((b) => b.load())))].flat()
 
 const target = new URL('../../docs/revisao-questoes.csv', import.meta.url)
 // Não apaga anotações da conferência por engano

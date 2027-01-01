@@ -1,12 +1,14 @@
 import { useNavigate } from 'react-router-dom'
 import MockHistory from '../components/exam/MockHistory'
 import TrainingBuilder from '../components/exam/TrainingBuilder'
-import { careerById, careerQuestions } from '../data/careers'
+import { careerById, careerModels, careerQuestions } from '../data/careers'
 import { canStartFull } from '../data/trailNodes'
 import { useGameStore } from '../store/useGameStore'
 import { localDay } from '../utils/day'
 import { MOCK_SIZE } from '../utils/diagnosis'
 import { hasPenalty, type MockDraft } from '../utils/exam'
+import { pastExams } from '../data/pastExams'
+import { canStartPast } from '../utils/pastExam'
 import { canStartMock, mockUnlocked, trailProgress } from '../utils/progress'
 
 function answered(draft: MockDraft) {
@@ -16,7 +18,7 @@ function answered(draft: MockDraft) {
 // Tudo o que prepara para o dia da prova: simulados, treino montado, evolução e resumo
 export default function ExamPage() {
   const navigate = useNavigate()
-  const { careerId, isPro, lastMockDay, mockHistory, mockDrafts, questionStats } = useGameStore()
+  const { careerId, isPro, lastMockDay, mockHistory, mockDrafts, questionStats, pastResults, pastDrafts } = useGameStore()
   const career = careerById(careerId)
   const exam = career.fullExam
   const fullDraft = mockDrafts.full?.careerId === career.id ? mockDrafts.full : undefined
@@ -30,13 +32,19 @@ export default function ExamPage() {
   const noun = career.format === 'true_false' ? 'itens' : 'questões'
   // Quantas questões da próxima prova ainda são novas para o aluno
   const pool = careerQuestions(career)
+  const calcTopics = careerModels(career).map((m) => m.topicId as string)
   const fresh =
     exam?.blocks
       .flatMap((b) => Object.entries(b.items))
       .reduce((n, [id, amount]) => {
+        // Matéria de cálculo ganha números novos quando as questões acabam
+        if (calcTopics.includes(id)) return n + amount
         const unseen = pool.filter((q) => q.topicId === id && !questionStats[q.id]).length
         return n + Math.min(unseen, amount)
       }, 0) ?? 0
+
+  const official = pastExams.filter((e) => e.careerId === career.id)
+  const officialFree = !isPro && official.some((e) => canStartPast(e.id, { isPro, pastResults, pastDrafts }))
 
   let shortLabel = 'Começar simulado rápido'
   if (shortDraft) shortLabel = `Continuar (${answered(shortDraft)} respondidas)`
@@ -108,6 +116,17 @@ export default function ExamPage() {
             Até lá, use o simulado rápido e o treino.
           </p>
         )}
+      </div>
+
+      <div className="diagnosis-card">
+        <h2 className="exam-card-title">🏛️ Provas oficiais</h2>
+        <p className="exam-text">
+          {official.length} {official.length === 1 ? 'prova já aplicada' : 'provas já aplicadas'} para treinar. Resolva no
+          caderno da banca, marque aqui e receba a nota pelo gabarito definitivo, com os pontos perdidos por matéria.
+        </p>
+        <button type="button" className="primary-3d-btn" onClick={() => navigate('/provas')}>
+          {officialFree ? 'Corrigir uma prova grátis' : 'Ver provas oficiais'}
+        </button>
       </div>
 
       <div className="diagnosis-card">

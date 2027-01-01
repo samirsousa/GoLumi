@@ -3472,3 +3472,113 @@ label.training-form {
     break-inside: auto;
   }
 }
+
+/* Provas oficiais: cartão-resposta e correção */
+.past-links,
+.past-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.past-clock span {
+  font-size: 1.2rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.past-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 6px 20px;
+}
+
+.past-item {
+  display: contents;
+}
+
+.past-item h2 {
+  grid-column: 1 / -1;
+  margin: 14px 0 2px;
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+
+.past-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.past-row span {
+  width: 32px;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.past-row button {
+  flex: 1;
+  max-width: 64px;
+  min-height: 44px;
+  border: 2px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.past-row button.chosen {
+  border-color: var(--orange-500);
+  background: var(--orange-500);
+  color: #1a1206;
+}
+
+.past-footer {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.past-items summary {
+  min-height: 44px;
+  align-content: center;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.past-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 6px;
+}
+
+.past-map span {
+  display: grid;
+  justify-items: center;
+  padding: 4px 0;
+  border: 2px solid var(--border-subtle);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.past-map small {
+  color: var(--text-secondary);
+  font-size: 0.66rem;
+}
+
+.past-map .right {
+  border-color: var(--emerald-500);
+}
+
+.past-map .wrong {
+  border-color: var(--heart-red);
+}
+
+.past-map .void {
+  border-style: dashed;
+}

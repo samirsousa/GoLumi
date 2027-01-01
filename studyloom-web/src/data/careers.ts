@@ -1,4 +1,4 @@
-import { questions, type QuestionType, type TopicId } from './questions'
+import { calcModels, questions, type QuestionType, type TopicId } from './questions'
 import type { AccessoryKey, EpicId } from './wardrobe'
 import { asset } from '../utils/asset'
 
@@ -81,6 +81,8 @@ export interface FullExam {
   source: string
   // Nota mínima do conjunto, em pontos
   minTotal: number
+  // O edital fixa o mínimo em número de acertos, sem descontar os erros
+  minByHits?: boolean
   minutes: number
   timeNote: string
   blocks: ExamBlock[]
@@ -428,6 +430,7 @@ export const careers: Career[] = [
     fullExam: {
       source: 'edital da SEFAZ DF de 2019',
       minTotal: 96,
+      minByHits: true,
       minutes: 300,
       timeNote: 'O tempo é o da prova objetiva de 2019, de 5 horas. O edital pede 48 pontos em cada prova. Na classificação, a segunda vale três vezes mais que a primeira. Em Legislação Tributária, usamos a Lei Orgânica e as leis complementares nacionais, porque as leis distritais de cada imposto ainda não estão na trilha.',
       blocks: [
@@ -539,6 +542,11 @@ export function areaById(id: AreaId) {
 
 export function careersByArea(id: AreaId) {
   return careers.filter((c) => c.areaId === id)
+}
+
+// Modelos de cálculo das matérias do concurso
+export function careerModels(career: Career) {
+  return calcModels.filter((m) => career.topics.includes(m.topicId))
 }
 
 // Questões que valem para a trilha do concurso

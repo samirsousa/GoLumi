@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { careerById } from '../../data/careers'
 import { topicById } from '../../data/questions'
 import { useGameStore } from '../../store/useGameStore'
-import { failures, hasPenalty, scoreOf, weightOf, type MockResult } from '../../utils/exam'
+import { failures, hasPenalty, hitsOf, scoreOf, weightOf, type MockResult } from '../../utils/exam'
 
 function pct(value: number, total: number) {
   return `${Math.max(0, Math.min(100, (value / total) * 100))}%`
@@ -14,6 +14,7 @@ export default function ExamReport({ result }: { result: MockResult }) {
   const isPro = useGameStore((s) => s.isPro)
   const career = careerById(result.careerId)
   const penalty = hasPenalty(career)
+  const byHits = career.fullExam?.minByHits
   const reasons = failures(career, result)
   const topics = result.topics
     .map((t) => {
@@ -44,11 +45,13 @@ export default function ExamReport({ result }: { result: MockResult }) {
           </div>
 
           <h3>📏 Nota por bloco</h3>
-          {result.blocks.map((b) => (
+          {result.blocks
+            .map((b) => ({ ...b, value: byHits ? hitsOf(career, result, b.label) : b.score }))
+            .map((b) => (
             <div key={b.label}>
               <div className="diagnosis-row-top">
                 <span>
-                  {b.min > 0 && (b.score >= b.min ? '✅ ' : '❌ ')}
+                  {b.min > 0 && (b.value >= b.min ? '✅ ' : '❌ ')}
                   {b.label}
                 </span>
                 <span>
@@ -56,14 +59,19 @@ export default function ExamReport({ result }: { result: MockResult }) {
                 </span>
               </div>
               <div className="ach-progress-track exam-track">
-                <div className="ach-progress-fill" style={{ width: pct(b.score, b.total) }} />
+                <div className="ach-progress-fill" style={{ width: pct(b.value, b.total) }} />
                 {b.min > 0 && <span className="exam-min" style={{ left: pct(b.min, b.total) }} />}
               </div>
-              {b.min > 0 && <div className="diagnosis-detail">Mínimo do edital: {b.min}</div>}
+              {b.min > 0 && (
+                <div className="diagnosis-detail">
+                  {byHits ? `Mínimo do edital: ${b.min} acertos. Você fez ${b.value}.` : `Mínimo do edital: ${b.min}`}
+                </div>
+              )}
             </div>
           ))}
           <div className="diagnosis-detail">
-            Conjunto da prova: nota {result.score} de {result.total}, com mínimo de {career.fullExam.minTotal}
+            Conjunto da prova: nota {result.score} de {result.total}
+            {!byHits && `, com mínimo de ${career.fullExam.minTotal}`}
           </div>
         </>
       )}

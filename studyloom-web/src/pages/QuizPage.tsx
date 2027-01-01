@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { careerById } from '../data/careers'
-import { QUESTION_XP, questionById, topicById, type Question, type TopicId } from '../data/questions'
+import { careerById, careerModels } from '../data/careers'
+import { QUESTION_XP, questionById, statKey, topicById, type Question, type TopicId } from '../data/questions'
 import { canStartFull, PASS_PERCENT } from '../data/trailNodes'
 import { localDay } from '../utils/day'
 import {
+  drawCalc,
   drawMockExam,
   drawReinforcement,
   drawTopicBattery,
@@ -25,7 +26,7 @@ import { useFeedback } from '../hooks/useFeedback'
 import { asset } from '../utils/asset'
 
 interface Battery {
-  mode: 'topic' | 'review' | 'mock' | 'full' | 'reinforcement' | 'training'
+  mode: 'topic' | 'review' | 'mock' | 'full' | 'reinforcement' | 'training' | 'calc'
   topicId?: TopicId
   questions: Question[]
   // Simulado retomado de onde parou
@@ -33,6 +34,7 @@ interface Battery {
 }
 
 const MAX_TRAINING = 30
+const CALC_SIZE = 10
 
 const FINISHED_LABEL: Record<Battery['mode'], string> = {
   topic: '🔥 BATERIA CONCLUÍDA',
@@ -41,10 +43,11 @@ const FINISHED_LABEL: Record<Battery['mode'], string> = {
   full: '📝 SIMULADO COMPLETO CONCLUÍDO',
   reinforcement: '💪 TREINO DE REFORÇO CONCLUÍDO',
   training: '🎛️ TREINO CONCLUÍDO',
+  calc: '🧮 TREINO DE CÁLCULO CONCLUÍDO',
 }
 
 // Monta a bateria pelo endereço: ?materia=portugues, ?modo=revisao, ?modo=simulado,
-// ?modo=completo, ?modo=reforco (Pro) ou ?modo=treino com matéria, assunto, filtro e n (Pro).
+// ?modo=completo, ?modo=calculo com matéria, ?modo=reforco (Pro) ou ?modo=treino com matéria, assunto, filtro e n (Pro).
 // Sem parâmetro válido, abre a próxima matéria da Trilha.
 function buildBattery(params: URLSearchParams): Battery {
   const { careerId, reviews, questionStats, isPro, lastMockDay, mockHistory, mockDrafts } =
@@ -85,6 +88,10 @@ function buildBattery(params: URLSearchParams): Battery {
     })
     const amount = Math.min(MAX_TRAINING, Math.max(1, Number(params.get('n')) || 10))
     if (pool.length > 0) return { mode: 'training', questions: pick(pool, questionStats, amount) }
+  }
+  if (mode === 'calculo') {
+    const calc = drawCalc(career, questionStats, CALC_SIZE, params.get('materia') ?? '')
+    if (calc.length > 0) return { mode: 'calc', questions: calc }
   }
   const asked = career.topics.find((id) => id === params.get('materia'))
   const topicId = asked ?? nextTopic(progress) ?? career.topics[0]
@@ -257,6 +264,8 @@ function QuizSession({ params }: { params: URLSearchParams }) {
       else summary = `Você viu todas as ${total} questões de ${name}. Refaça as que errou até chegar a ${PASS_PERCENT}%.`
     } else if (mode === 'review') {
       summary = 'O que você acertou volta daqui a alguns dias. O que errou continua na lista de hoje.'
+    } else if (mode === 'calc') {
+      summary = 'Cada treino traz números novos. O gabarito e a conta aparecem depois de cada resposta.'
     } else if (mode === 'reinforcement' || mode === 'training') {
       summary = 'Seu diagnóstico já foi atualizado com as respostas deste treino.'
     } else if (mode === 'full') {
@@ -322,6 +331,26 @@ function QuizSession({ params }: { params: URLSearchParams }) {
               {nextStage.label} ➔
             </button>
           )}
+          {mode === 'calc' && (
+            <button
+              type="button"
+              className="primary-3d-btn"
+              onClick={() =>
+                navigate(`/quiz?modo=calculo&materia=${params.get('materia') ?? ''}&t=${Date.now()}`, { replace: true })
+              }
+            >
+              Mais {CALC_SIZE} com números novos ➔
+            </button>
+          )}
+          {mode === 'topic' && careerModels(career).some((m) => m.topicId === topicId) && (
+            <button
+              type="button"
+              className="primary-3d-btn gold"
+              onClick={() => navigate(`/quiz?modo=calculo&materia=${topicId}`, { replace: true })}
+            >
+              🧮 Treinar cálculo de {topicById(topicId!).caption}
+            </button>
+          )}
           {dueCount > 0 && mode !== 'review' && (
             <button type="button" className={`primary-3d-btn${mode === 'topic' ? ' gold' : ''}`} onClick={() => navigate('/quiz?modo=revisao')}>
               Revisar meus erros ({dueCount})
@@ -382,7 +411,7 @@ function QuizSession({ params }: { params: URLSearchParams }) {
         index={index}
         total={questions.length}
         nextLabel={nextLabel}
-        xpAvailable={!xpQuestionIds.includes(questions[index].id)}
+        xpAvailable={!xpQuestionIds.includes(statKey(questions[index].id))}
         onAnswer={handleAnswer}
         onNext={handleNext}
       />

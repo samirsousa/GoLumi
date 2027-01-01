@@ -5,8 +5,8 @@
 // - não usa importScripts nem executa código vindo do cache;
 // - páginas sempre tentam a rede primeiro, então uma versão nova chega assim que houver internet.
 
-const CACHE = 'studyloom-v2'
-const MAX_ENTRIES = 80
+const CACHE = 'studyloom-v3'
+const MAX_ENTRIES = 220
 
 // Pasta onde o app está publicado: "/" localmente, "/GoLumi/" no GitHub Pages
 const BASE = new URL('./', self.location).pathname

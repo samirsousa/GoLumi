@@ -5,6 +5,7 @@ import { useLumiPush } from '../../store/useLumiPush'
 import MobileHeader from './MobileHeader'
 import Sidebar from './Sidebar'
 import RightPanel from './RightPanel'
+import BankGate from './BankGate'
 import BottomNav from './BottomNav'
 import LumiPushBanner from './LumiPushBanner'
 import IntroOverlay from '../onboarding/IntroOverlay'
@@ -61,7 +62,9 @@ export default function AppShell() {
                 </section>
               }
             >
-              <Outlet />
+              <BankGate>
+                <Outlet />
+              </BankGate>
             </Suspense>
           </div>
         </main>

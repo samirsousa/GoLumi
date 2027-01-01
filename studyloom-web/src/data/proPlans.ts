@@ -46,6 +46,7 @@ export interface ProDiff {
 
 // Só o que já funciona no app
 export const proDiffs: ProDiff[] = [
+  { icon: '🏛️', label: 'Correção de provas oficiais', free: '1 no total', pro: 'Ilimitadas' },
   { icon: '📝', label: 'Simulado completo', free: '1 no total', pro: 'Ilimitados' },
   { icon: '📈', label: 'Evolução da sua nota', free: 'Só o último', pro: 'Histórico' },
   { icon: '📊', label: 'Diagnóstico', free: 'Por matéria', pro: 'Por assunto' },

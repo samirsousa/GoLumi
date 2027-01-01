@@ -1,5 +1,5 @@
-import { careerQuestions, type Career } from '../data/careers'
-import { topicById, type Question, type TopicId } from '../data/questions'
+import { careerModels, careerQuestions, type Career } from '../data/careers'
+import { questionById, topicById, type Question, type TopicId } from '../data/questions'
 
 export interface QuestionStat {
   seen: number
@@ -19,13 +19,18 @@ export interface SubjectResult {
 export const BATTERY_SIZE = 6
 export const MOCK_SIZE = 24
 
+// Tudo o que já pode ter resposta: questões do banco e modelos de cálculo, que contam juntos no histórico
+function tracked(career: Career) {
+  return [...careerQuestions(career), ...careerModels(career).map((m) => ({ ...m, id: `gen-${m.id}` }))]
+}
+
 function percent(correct: number, seen: number) {
   return Math.round((correct / seen) * 100)
 }
 
 // Desempenho por matéria da trilha. Matéria sem resposta vem com percent nulo.
 export function diagnoseTopics(career: Career, stats: StatsMap) {
-  const pool = careerQuestions(career)
+  const pool = tracked(career)
   return career.topics.map((topicId) => {
     let seen = 0
     let correct = 0
@@ -41,7 +46,7 @@ export function diagnoseTopics(career: Career, stats: StatsMap) {
 // Desempenho por assunto, do mais fraco ao mais forte. Só entra o que já foi respondido.
 export function diagnoseSubjects(career: Career, stats: StatsMap): SubjectResult[] {
   const map = new Map<string, SubjectResult>()
-  for (const q of careerQuestions(career)) {
+  for (const q of tracked(career)) {
     const stat = stats[q.id]
     if (!stat) continue
     const key = `${q.topicId}|${q.assunto}`
@@ -70,6 +75,20 @@ function shuffle<T>(list: T[]) {
     .map(({ item }) => item)
 }
 
+// Questões de cálculo com números novos. Passa por todos os modelos antes de repetir um.
+export function drawCalc(career: Career, stats: StatsMap, amount: number, topicId = '', assunto = '') {
+  const models = careerModels(career)
+    .filter((m) => (!topicId || m.topicId === topicId) && (!assunto || m.assunto === assunto))
+    .map((m) => ({ m, seen: stats[`gen-${m.id}`]?.seen ?? 0, luck: Math.random() }))
+    .sort((a, b) => a.seen - b.seen || a.luck - b.luck)
+  if (models.length === 0) return []
+  const kind = career.format === 'true_false' ? 't' : 'm'
+  return Array.from({ length: amount }, (_, i) => {
+    const seed = 1 + Math.floor(Math.random() * 999_999)
+    return questionById(`gen-${models[i % models.length].m.id}-${kind}${seed}`)
+  }).flatMap((q) => q ?? [])
+}
+
 // Bateria da Trilha: primeiro as questões novas, depois as que o aluno nunca acertou
 export function drawTopicBattery(career: Career, topicId: TopicId, stats: StatsMap) {
   const pool = careerQuestions(career).filter((q) => q.topicId === topicId)
@@ -86,7 +105,10 @@ export function drawReinforcement(career: Career, stats: StatsMap) {
   for (const s of diagnoseSubjects(career, stats)) {
     if (s.percent === 100 || out.length >= BATTERY_SIZE) break
     const pool = all.filter((q) => q.topicId === s.topicId && q.assunto === s.assunto)
-    out.push(...pick(pool, stats, BATTERY_SIZE - out.length))
+    const room = BATTERY_SIZE - out.length
+    // Metade com números novos, quando o assunto é de cálculo
+    const fresh = drawCalc(career, stats, Math.ceil(room / 2), s.topicId, s.assunto)
+    out.push(...fresh, ...pick(pool, stats, room - fresh.length))
   }
   return out
 }
@@ -94,6 +116,7 @@ export function drawReinforcement(career: Career, stats: StatsMap) {
 export type TrainingFilter = 'todas' | 'novas' | 'erradas'
 
 export interface TrainingOptions {
+  // Uma matéria ou várias, separadas por vírgula
   topicId: string
   assunto: string
   filter: TrainingFilter
@@ -102,7 +125,7 @@ export interface TrainingOptions {
 // Questões do treino montado pelo aluno. Matéria ou assunto vazio não filtra.
 export function trainingPool(career: Career, stats: StatsMap, { topicId, assunto, filter }: TrainingOptions) {
   return careerQuestions(career).filter((q) => {
-    if (topicId && q.topicId !== topicId) return false
+    if (topicId && !topicId.split(',').includes(q.topicId)) return false
     if (assunto && q.assunto !== assunto) return false
     const stat = stats[q.id]
     if (filter === 'novas') return !stat

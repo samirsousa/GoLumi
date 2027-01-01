@@ -22,6 +22,9 @@ const listOf = (v: unknown, ok: (item: unknown) => boolean) => Array.isArray(v) 
 
 const isAnswers = (v: unknown) => listOf(v, (a) => a === null || (typeof a === 'string' && /^[A-E]$/.test(a)))
 
+// Cartão-resposta: uma letra por item, com hífen no que ficou em branco
+const isSheet = (v: unknown) => typeof v === 'string' && /^[A-E-]{1,200}$/.test(v)
+
 // Formato de cada campo que não é um valor simples
 const CHECKS: Record<string, (v: unknown) => boolean> = {
   userName: (v) => typeof v === 'string' && v.length > 0 && v.length <= 24,
@@ -59,6 +62,12 @@ const CHECKS: Record<string, (v: unknown) => boolean> = {
             isObj(t) && topics.some((x) => x.id === t.topicId) && isCount(t.total) && isCount(t.correct) && isCount(t.wrong),
         ),
     ),
+  pastResults: (v) =>
+    listOf(
+      v,
+      (r) => isObj(r) && typeof r.examId === 'string' && isDay(r.day) && isSheet(r.answers) && isCount(r.seconds),
+    ),
+  pastDrafts: (v) => mapOf(v, (d) => isObj(d) && isSheet(d.answers) && isCount(d.seconds)),
   mockDrafts: (v) =>
     mapOf(
       v,

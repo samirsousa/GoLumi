@@ -10,6 +10,7 @@ import {
   type ProPlanId,
 } from '../data/proPlans'
 import { useProSubscription } from '../hooks/useProSubscription'
+import ProForYou from '../components/pro/ProForYou'
 import { useFeedback } from '../hooks/useFeedback'
 
 export default function ProPage() {
@@ -40,6 +41,8 @@ export default function ProPage() {
         </div>
       </div>
 
+      {!isPro && <ProForYou />}
+
       <div className="section-block-title">
         <span>🔄 O que muda no Pro</span>
       </div>
@@ -54,6 +57,9 @@ export default function ProPage() {
           </div>
         ))}
       </div>
+      <p className="diagnosis-detail">
+        No grátis continuam sem limite: questões por matéria, treino de cálculo e Caderno de Erros.
+      </p>
 
       {isPro ? (
         <>

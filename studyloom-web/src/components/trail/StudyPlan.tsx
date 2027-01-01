@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { careerById, careerQuestions } from '../../data/careers'
+import { careerById, careerModels, careerQuestions } from '../../data/careers'
 import { topicById } from '../../data/questions'
 import { useGameStore } from '../../store/useGameStore'
 import { daysBetween, localDay } from '../../utils/day'
@@ -79,6 +79,13 @@ export default function StudyPlan() {
         <button type="button" onClick={() => navigate('/prova')}>
           <span>📝</span>
           <span>{mockHistory.some((h) => h.full) ? 'Simulado completo e evolução' : 'Descubra sua nota: simulado completo'}</span>
+          <span aria-hidden="true">➔</span>
+        </button>
+      )}
+      {careerModels(career).length > 0 && (
+        <button type="button" onClick={() => navigate('/quiz?modo=calculo')}>
+          <span>🧮</span>
+          <span>Treino de cálculo, com números novos a cada vez</span>
           <span aria-hidden="true">➔</span>
         </button>
       )}

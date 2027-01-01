@@ -7,7 +7,8 @@ import { DEFAULT_DAILY_XP_GOAL } from '../data/dailyGoals'
 import type { StatsMap } from '../utils/diagnosis'
 import { MAX_HISTORY, type MockDraft, type MockDrafts, type MockKind, type MockResult } from '../utils/exam'
 import { nextReviews, type ReviewMap } from '../utils/review'
-import { topicById, type Question } from '../data/questions'
+import { statKey, topicById, type Question } from '../data/questions'
+import type { PastDraft, PastResult } from '../utils/pastExam'
 import type { QuestionReport } from '../data/reports'
 import { daysBetween, localDay, weekStartOf, yesterday } from '../utils/day'
 import { persistOptions } from './persistence'
@@ -52,6 +53,9 @@ export interface GameData {
   mockHistory: MockResult[]
   // Simulados em andamento
   mockDrafts: MockDrafts
+  // Provas oficiais corrigidas e em andamento
+  pastResults: PastResult[]
+  pastDrafts: Record<string, PastDraft>
   // Sequência atual e recorde de acertos seguidos em Direito
   lawStreak: number
   bestLawStreak: number
@@ -70,6 +74,8 @@ interface GameActions {
   completeBattery: (result?: { mock?: boolean }) => void
   saveMockDraft: (kind: MockKind, draft: MockDraft | null) => void
   addMockResult: (result: MockResult) => void
+  savePastDraft: (examId: string, draft: PastDraft | null) => void
+  addPastResult: (result: PastResult) => void
   reportQuestion: (questionId: string, reason: string, note: string) => void
   clearReports: () => void
   buyStreakFreeze: () => boolean
@@ -112,6 +118,8 @@ export const initialGameData: GameData = {
   lastMockDay: null,
   mockHistory: [],
   mockDrafts: {},
+  pastResults: [],
+  pastDrafts: {},
   lawStreak: 0,
   bestLawStreak: 0,
   reports: [],
@@ -147,8 +155,9 @@ export const useGameStore = create<GameState>()(
 
       recordAnswer: (question, correct, xp) => {
         const s = get()
-        const gained = correct && !s.xpQuestionIds.includes(question.id) ? xp : 0
-        const stat = s.questionStats[question.id] ?? { seen: 0, correct: 0 }
+        const key = statKey(question.id)
+        const gained = correct && !s.xpQuestionIds.includes(key) ? xp : 0
+        const stat = s.questionStats[key] ?? { seen: 0, correct: 0 }
         const isLaw = topicById(question.topicId).isLaw
         const lawStreak = isLaw ? (correct ? s.lawStreak + 1 : 0) : s.lawStreak
         set({
@@ -157,10 +166,10 @@ export const useGameStore = create<GameState>()(
           totalXp: s.totalXp + gained,
           weekXp: s.weekXp + gained,
           dailyXp: Math.min(s.dailyXpGoal, s.dailyXp + gained),
-          xpQuestionIds: gained > 0 ? [...s.xpQuestionIds, question.id] : s.xpQuestionIds,
+          xpQuestionIds: gained > 0 ? [...s.xpQuestionIds, key] : s.xpQuestionIds,
           questionStats: {
             ...s.questionStats,
-            [question.id]: { seen: stat.seen + 1, correct: stat.correct + (correct ? 1 : 0) },
+            [key]: { seen: stat.seen + 1, correct: stat.correct + (correct ? 1 : 0) },
           },
           reviews: nextReviews(s.reviews, question.id, correct, localDay()),
           lawStreak,
@@ -182,6 +191,15 @@ export const useGameStore = create<GameState>()(
       saveMockDraft: (kind, draft) =>
         set((s) => ({ mockDrafts: { ...s.mockDrafts, [kind]: draft ?? undefined } })),
       addMockResult: (result) => set((s) => ({ mockHistory: [...s.mockHistory, result].slice(-MAX_HISTORY) })),
+
+      savePastDraft: (examId, draft) =>
+        set((s) => {
+          const pastDrafts = { ...s.pastDrafts }
+          if (draft) pastDrafts[examId] = draft
+          else delete pastDrafts[examId]
+          return { pastDrafts }
+        }),
+      addPastResult: (result) => set((s) => ({ pastResults: [...s.pastResults, result].slice(-MAX_HISTORY) })),
 
       // O congelamento é consumido em syncDay, quando falta exatamente um dia de estudo
       buyStreakFreeze: () => {

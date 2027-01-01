@@ -59,7 +59,7 @@ CLAUDE.md             convenções técnicas do projeto
 - **O progresso fica salvo no seu navegador.** Para começar do zero, use **Perfil > "Apagar meu progresso"** (no fim da página).
 - **Na primeira vez aparece a abertura** (splash e três perguntas rápidas). Dá para pular e rever depois em "Rever abertura".
 - **Várias coisas ainda são simuladas ou dados de exemplo**, porque dependem do backend:
-  - há 1.975 questões originais, conferidas na lei em vigor e montadas a partir de editais publicados (sem revisão de professor), e cada trilha mostra o que ainda não cobre do edital;
+  - há 3.114 questões originais (697 são a versão em Certo ou Errado de questões de cinco alternativas), conferidas na lei em vigor e montadas a partir de editais publicados (sem revisão de professor), e cada trilha mostra o que ainda não cobre do edital;
   - Ligas e Comunidade ainda não têm participantes: mostram a sua semana e um aviso, e abrem quando houver usuários reais;
   - a assinatura Pro é simulada (nenhuma cobrança) e pode ser cancelada na própria tela;
   - não existe login, e o onboarding pede só um nome.
@@ -91,6 +91,7 @@ Teste em uma janela larga (desktop) e também abaixo de 720 px. No Chrome: F12, 
 - [ ] Ao fim da etapa 1, toque no botão da etapa 2: as questões são outras. A legenda da Trilha mostra a etapa e o total de questões.
 - [ ] Responda de novo uma questão no mesmo dia: a que já deu XP não soma outra vez.
 - [ ] Faça a etapa 1 de todas as matérias da trilha: o simulado rápido é liberado.
+- [ ] No **Plano de hoje**, abra o treino de cálculo: são 10 contas, e o botão do fim traz outras com números novos.
 - [ ] No simulado: 24 questões, um tempo só, dá para trocar a resposta e deixar em branco, e o gabarito só aparece depois da entrega. Nas provas de Certo ou Errado, cada erro anula um acerto.
 
 ### 4. Loja da Lumi e Perfil
@@ -101,6 +102,8 @@ Teste em uma janela larga (desktop) e também abaixo de 720 px. No Chrome: F12, 
 
 ### 5. Studyloom Pro
 - [ ] Antes de assinar, faça o simulado completo grátis em **Rumo à Prova** (existe nos 9 concursos): número de questões, tempo e nota mínima do edital e aviso se você seria eliminado. Recarregue a página no meio: ele continua de onde parou.
+- [ ] Em **Rumo à Prova**, abra **Provas oficiais**: o caderno abre no site da banca, você marca as respostas e o app corrige pelo gabarito definitivo. A primeira é grátis. Saia no meio e volte: as marcações e o tempo continuam.
+- [ ] A tela Pro mostra o seu concurso e, depois de 6 respostas em uma matéria, a sua matéria mais fraca.
 - [ ] Escolha um plano e assine (simulado). Em **Rumo à Prova**, confira a evolução da nota, o treino por matéria e assunto e o resumo de véspera completo. O Perfil mostra o diagnóstico por assunto.
 - [ ] "Cancelar assinatura (simulação)" volta tudo ao normal.
 
@@ -153,6 +156,7 @@ O protótipo original era um único HTML com JavaScript puro. Ele foi migrado pa
 | 14. Todos os concursos | 350 questões novas (248 de cinco alternativas) e simulado completo em 7 dos 9 concursos, com as regras de cada edital. |
 | 15. Editais completos | 660 questões novas, 21 matérias novas e simulado completo nos 9 concursos, só com matérias do edital. |
 | 16. Matérias em etapas | Cada matéria tem de 28 a 125 questões, divididas em etapas de 6. Ao fim de uma etapa, um botão abre a seguinte. 376 questões novas. |
+| 17. Volume e provas oficiais | 1.139 itens novos, treino de cálculo com números que mudam, correção de 17 provas oficiais e questões carregadas por matéria. |
 
 
 ## Próximos passos

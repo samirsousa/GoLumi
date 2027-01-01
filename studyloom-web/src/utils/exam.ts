@@ -1,6 +1,6 @@
 import { careerQuestions, type Career } from '../data/careers'
 import { topicById, type Question, type TopicId } from '../data/questions'
-import { pick, type StatsMap } from './diagnosis'
+import { drawCalc, pick, type StatsMap } from './diagnosis'
 
 export type Answers = (string | null)[]
 
@@ -59,17 +59,18 @@ export function weightOf(career: Career, topicId: TopicId, full: boolean) {
   return (full && career.fullExam?.blocks.find((b) => b.items[topicId])?.weight) || 1
 }
 
-// Prova completa, na ordem dos blocos e das matérias. Dá prioridade ao que o aluno ainda não viu.
+// Prova completa, na ordem dos blocos e das matérias. Primeiro o que o aluno ainda não viu.
+// Quando acaba, matéria de cálculo ganha números novos, e as outras repetem o que foi menos visto.
 export function drawFullExam(career: Career, stats: StatsMap): Question[] {
   const all = careerQuestions(career)
   return (career.fullExam?.blocks ?? []).flatMap((block) =>
-    Object.entries(block.items).flatMap(([topicId, amount]) =>
-      pick(
-        all.filter((q) => q.topicId === topicId),
-        stats,
-        amount,
-      ),
-    ),
+    Object.entries(block.items).flatMap(([topicId, amount]) => {
+      const pool = all.filter((q) => q.topicId === topicId)
+      const fresh = pick(pool.filter((q) => !stats[q.id]), stats, amount)
+      const calc = drawCalc(career, stats, amount - fresh.length, topicId)
+      const seen = pick(pool.filter((q) => stats[q.id]), stats, amount - fresh.length - calc.length)
+      return [...fresh, ...calc, ...seen]
+    }),
   )
 }
 
@@ -122,13 +123,21 @@ export function gradeExam(
   }
 }
 
+// Acertos no bloco, para o edital que fixa o mínimo sem descontar os erros
+export function hitsOf(career: Career, result: MockResult, label: string) {
+  const items = career.fullExam?.blocks.find((b) => b.label === label)?.items ?? {}
+  return result.topics.filter((t) => items[t.topicId]).reduce((n, t) => n + t.correct, 0)
+}
+
 // Motivos de eliminação pelas notas mínimas do edital. Lista vazia: passou em todas.
 export function failures(career: Career, result: MockResult) {
   if (!career.fullExam || !result.full) return []
+  const { minByHits } = career.fullExam
   const out = result.blocks
-    .filter((b) => b.min > 0 && b.score < b.min)
-    .map((b) => `${b.label}: nota ${b.score}, e o mínimo é ${b.min}`)
-  if (result.score < career.fullExam.minTotal) {
+    .map((b) => ({ ...b, value: minByHits ? hitsOf(career, result, b.label) : b.score }))
+    .filter((b) => b.min > 0 && b.value < b.min)
+    .map((b) => `${b.label}: ${minByHits ? `${b.value} acertos` : `nota ${b.value}`}, e o mínimo é ${b.min}`)
+  if (!minByHits && result.score < career.fullExam.minTotal) {
     out.push(`Conjunto da prova: nota ${result.score}, e o mínimo é ${career.fullExam.minTotal}`)
   }
   const { noZero } = career.fullExam
